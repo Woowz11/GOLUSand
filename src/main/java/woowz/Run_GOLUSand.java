@@ -10,12 +10,27 @@ public class Run_GOLUSand {
         try{
             WL.GLFW.Start();
 
-            Window W = new Window();
+            /*Window W1 = new Window();
+            Window W2 = new Window();
+            Window W3 = new Window();*/
 
-            while(!W.ShouldClose()){
-                W.Title("SEX PRO ROROORO R -> " + Math.random());
+            for(int x = 0; x < 10; x++){
+                for(int y = 0; y < 10; y++){
+                    new Window().Position(x * 150, 50 + y * 100);
+                }
+            }
 
-                W.Tick();
+            boolean hasactive = true;
+            while(hasactive){
+                hasactive = WL.GLFW.WindowsTick((W) -> {
+                    W.Title("SEX PRO ROROORO R -> " + W.X() + ":" + W.Y() + " | " + W.W() + "x" + W.H());
+
+                    W.Tick();
+
+                    if(Math.random() > 0.995){ W.Close(); }
+                });
+
+                WL.GLFW.Tick();
             }
 
             WL.GLFW.Stop();
