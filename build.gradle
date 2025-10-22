@@ -1,9 +1,10 @@
 plugins {
-    id 'java'
+    id "java"
+    id "com.github.johnrengelman.shadow" version "8.1.1"
 }
 
-group = 'org.example'
-version = '1.0-SNAPSHOT'
+group   = "woowz.game"
+version = "0"
 
 repositories {
     mavenLocal  ()
@@ -11,5 +12,19 @@ repositories {
 }
 
 dependencies {
-    implementation "woowz.lib:WoowzLib:+"
+    implementation "woowz.lib:core:+"
+    implementation "woowz.lib:logger:+"
+    implementation "woowz.lib:glfw:+"
 }
+
+shadowJar {
+    archiveClassifier.set("all")
+    manifest {
+        attributes(
+                "Main-Class": "woowz.Run_GOLUSand"
+        )
+    }
+    mergeServiceFiles()
+}
+
+tasks.build.dependsOn(tasks.shadowJar)
