@@ -1,6 +1,7 @@
 plugins {
     id "java"
     id "com.github.johnrengelman.shadow" version "8.1.1"
+    id "woowz.gradle" version "+"
 }
 
 group   = "woowz.game"
@@ -15,6 +16,7 @@ dependencies {
     implementation "woowz.lib:core:+"
     implementation "woowz.lib:logger:+"
     implementation "woowz.lib:glfw:+"
+    implementation "woowz.lib:gl:+"
 }
 
 shadowJar {

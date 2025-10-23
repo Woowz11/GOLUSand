@@ -1,0 +1,24 @@
+package woowz.lib;
+
+import woowz.lib.action.WLGLFW;
+import woowz.lib.action.WLGL;
+import woowz.lib.action.WLLogger;
+import woowz.lib.action.WLNative;
+import woowz.lib.action.WLExplorer;
+import woowz.lib.action.WLMath;
+import woowz.lib.action.WLSystem;
+import woowz.lib.action.WLThread;
+
+/**
+ * Автоматически сгенерировано через Task 'GenerateWLClass'!
+ */
+public final class WL {
+	public static final WLGLFW GLFW = new WLGLFW();
+	public static final WLGL GL = new WLGL();
+	public static final WLLogger Logger = new WLLogger();
+	public static final WLNative Native = new WLNative();
+	public static final WLExplorer Explorer = new WLExplorer();
+	public static final WLMath Math = new WLMath();
+	public static final WLSystem System = new WLSystem();
+	public static final WLThread Thread = new WLThread();
+}

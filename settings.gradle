@@ -1,2 +1,10 @@
-rootProject.name = 'GOLUSand'
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenLocal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "GOLUSand"
 
