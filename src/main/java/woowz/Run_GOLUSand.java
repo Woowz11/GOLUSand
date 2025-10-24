@@ -2,7 +2,10 @@ package woowz;
 
 import woowz.lib.Logger;
 import woowz.lib.WL;
+import woowz.lib.action.WLGL;
+import woowz.lib.object.color.generated.ColorF;
 import woowz.lib.object.glfw.Window;
+import woowz.lib.object.vector.generated.Vec2I;
 
 public class Run_GOLUSand {
     public static void main(String[] Args) {
@@ -19,11 +22,39 @@ public class Run_GOLUSand {
                 long FST = WL.System.CurrentTime();
 
                 i += 1;
-                WL.GL.Clear((float) Math.abs(Math.sin((float)i / 100)), (float) Math.abs(Math.sin((float)i / 200)), (float) Math.abs(Math.sin((float)i / 300)), 1);
+
+                Vec2I WindowSize = W.Size();
+
+                WL.GL.Viewport(Vec2I.Zero, WindowSize);
+                WindowSize.Pop();
+
+                ColorF Background = ColorF.Pool.Push()
+                        .R((float) Math.abs(Math.sin((float)i / 100)))
+                        .G((float) Math.abs(Math.sin((float)i / 200)))
+                        .B((float) Math.abs(Math.sin((float)i / 300)));
+
+                WL.Render.Clear(Background);
+
+                WL.Render.Old.Begin(WLGL.DrawMode.Quad)
+                        .Color(Background.Invert())
+                        .Vertex(-0.5f, 0.5f)
+
+                        .Color(Background.Invert())
+                        .Vertex(0.5f, 0.5f)
+
+                        .Color(Background.Invert())
+                        .Vertex(0.5f, -0.5f)
+
+                        .Color(Background.Invert())
+                        .Vertex(-0.5f, -0.5f)
+
+                        .End();
+
+                Background.Pop();
 
                 W.Tick();
 
-                WL.Thread.ClampFPS(60, FST);
+                WL.Thread.ClampFPS(120, FST);
 
                 double DT  = WL.Thread.DeltaTime(WL.System.CurrentTime() - FST);
                 double FPS = WL.Thread.FPS(DT);
