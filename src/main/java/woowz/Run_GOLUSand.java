@@ -12,11 +12,14 @@ public class Run_GOLUSand {
 
             Window W = new Window();
 
+
+
+            int i = 0;
             while (!W.ShouldClose()) {
                 long FST = WL.System.CurrentTime();
 
-                WL.GL.NA.glClearColor(1,0,0,1);
-                WL.GL.NA.glClear(0x00004000);
+                i += 1;
+                WL.GL.Clear((float) Math.abs(Math.sin((float)i / 100)), (float) Math.abs(Math.sin((float)i / 200)), (float) Math.abs(Math.sin((float)i / 300)), 1);
 
                 W.Tick();
 
