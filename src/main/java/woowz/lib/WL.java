@@ -10,8 +10,6 @@ import woowz.lib.action.WLNative;
 import woowz.lib.action.WLByte;
 import woowz.lib.action.WLInfo;
 import woowz.lib.action.WLGLFW;
-import woowz.lib.action.WLGL;
-import woowz.lib.action.WLRender;
 
 /**
  * Автоматически сгенерировано через Task 'GenerateWL'!
@@ -27,6 +25,4 @@ public final class WL {
 	public static final WLByte Byte = new WLByte();
 	public static final WLInfo Info = new WLInfo();
 	public static final WLGLFW GLFW = new WLGLFW();
-	public static final WLGL GL = new WLGL();
-	public static final WLRender Render = new WLRender();
 }
