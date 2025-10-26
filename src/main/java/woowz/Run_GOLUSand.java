@@ -16,15 +16,13 @@ public class Run_GOLUSand {
             Window[] windows = new Window[WINDOW_COUNT];
             GL[] gls = new GL[WINDOW_COUNT];
 
-            int startX = 0;        // начальная координата X
-            int startY = 500;        // координата Y для всех окон
-            int stepX  = 210;        // шаг между окнами (ширина + отступ)
+            int startX = 0;
+            int startY = 500;
+            int stepX  = 210;
 
-            // Создаем окна и GL контексты
             for(int i = 0; i < WINDOW_COUNT; i++){
                 windows[i] = new Window();
-                WL.GLFW.VSync(false); // можно менять отдельно для каждого окна
-                gls[i] = new GL();
+                gls[i] = new GL(windows[i].ID);
 
                 int width = 200;
                 int height = 200;
@@ -34,6 +32,8 @@ public class Run_GOLUSand {
                 int posY = startY;
                 windows[i].Position(posX, posY);
             }
+
+            Window WShared = new Window(new Window.Config().ContextGL(windows[0]));
 
             int i = 0;
             double FPS = -1;
@@ -46,28 +46,29 @@ public class Run_GOLUSand {
                 double finalFPS = FPS;
                 int finalI = i;
 
-                b = WL.GLFW.WindowsTick((W) -> {
+                b = WL.GLFW.WindowsTick((W, i_) -> {
                     int index = -1;
+                    boolean shared = false;
                     for(int j = 0; j < WINDOW_COUNT; j++){
                         if(W == windows[j]){ index = j; break; }
                     }
-                    if(index == -1) return;
+                    if(index == -1){
+                        if(W != WShared){ return; }else{ shared = true; }
+                    };
 
-                    GL GL = gls[index];
+                    W.Context();
 
-                    W.Context(); // делаем контекст текущим
+                    GL GL = gls[shared ? 0 : index];
 
-                    ColorF Background = ColorF.Pool.Push()
+                    ColorF Background = shared ? ColorF.Pool.Push().Red() : ColorF.Pool.Push()
                             .R((float) Math.abs(Math.sin((float) finalI / (100 + index*10))))
                             .G((float) Math.abs(Math.sin((float) finalI / (200 + index*5))))
                             .B((float) Math.abs(Math.sin((float) finalI / (300 + index*3))));
 
-                    if(index % 2 == 1){ Background.Invert(); }
-
                     GL.Render.Clear(Background);
                     Background.Pop();
 
-                    W.Title("Window " + index + ": " + finalFPS);
+                    W.Title("Window " + (shared ? "shared" : index) + ": " + finalFPS);
 
                     W.Tick();
                 });
