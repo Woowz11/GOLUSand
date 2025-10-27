@@ -1,9 +1,9 @@
 package woowz;
 
-import woowz.game.golusand.Main;
+import woowz.game.golusand.StressMain;
 
 public class Run_GOLUSand {
     public static void main(String[] Args) {
-        Main.Run(Args);
+        StressMain.Run(Args);
     }
 }
