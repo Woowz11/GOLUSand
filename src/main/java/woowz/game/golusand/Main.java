@@ -6,20 +6,43 @@ import woowz.lib.action.WLByte;
 import woowz.lib.object.GL;
 import woowz.lib.object.GLProgram;
 import woowz.lib.object.Shader;
+import woowz.lib.object.Uniform;
 import woowz.lib.object.buffer.GLBuffer;
 import woowz.lib.object.buffer.VertexConfig;
 import woowz.lib.object.color.generated.ColorF;
 import woowz.lib.object.enums.DrawMode;
+import woowz.lib.object.enums.UniformType;
 import woowz.lib.object.glfw.Window;
 import woowz.lib.object.vector.generated.Vec2I;
 
 import java.nio.FloatBuffer;
 
 public class Main {
+    public enum MyUniform implements Uniform{
+        Test("Test", UniformType.Float);
+
+        private final String Name;
+        private final UniformType Type;
+        MyUniform(String Name, UniformType Type){ this.Name = Name; this.Type = Type; }
+
+        @Override public String Name() {
+            return Name;
+        }
+
+        @Override public UniformType Type() {
+            return Type;
+        }
+
+        @Override public Object Default() {
+            return null;
+        }
+    }
+
     public static Window W;
     public static GL GL;
 
     public static VertexConfig VAO;
+    public static GLProgram Program;
     public static void Run(String[] Args){
         WL.Logger.Start();
         try {
@@ -47,12 +70,14 @@ void main() {
 #version 430 core
 out vec4 FragColor;
 
+uniform float Test;
+
 void main() {
-    FragColor = vec4(1.0, 0.2, 0.2, 1.0);
+    FragColor = vec4(Test, 0.2, 0.2, 1);
 }
 """);
 
-            GLProgram Program = new GLProgram(GL, ShaderV, ShaderF);
+            Program = new GLProgram(GL, ShaderV, ShaderF);
             Program.Bind();
 
             FloatBuffer Polygons = WL.Byte.From(new float[]{
@@ -102,11 +127,18 @@ void main() {
         WL.GLFW.Tick();
     }
 
+    private static int i = 0;
     public static void Render(){
+        i++;
+
         GL.Viewport(Vec2I.Zero, WindowSize);
 
         GL.Render.Clear(ColorF.Aqua);
 
+        Program.ResetUniforms();
+        Program.PushF(MyUniform.Test, (float) Math.abs(Math.sin((float) i / 100)));
+
+        Program.UseUniforms();
         VAO.Draw(DrawMode.Triangle, 3);
     }
 }
