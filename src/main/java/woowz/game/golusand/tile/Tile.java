@@ -30,4 +30,21 @@ public class Tile {
 
         this.Physic = new TPhysic(this);
     }
+
+    /** Установить дефолтные значения для этого материала */
+    public Tile Reset(){
+        return this;
+    }
+
+    public Tile Set(THard Material){
+        Hard = Material;
+        Reset();
+        return this;
+    }
+
+    public Tile Set(TFlow Material){
+        Flow = Material;
+        Reset();
+        return this;
+    }
 }

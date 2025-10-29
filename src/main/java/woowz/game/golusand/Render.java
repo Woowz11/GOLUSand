@@ -15,7 +15,7 @@ public class Render {
         try{
             GL.Debug(false).DebugWL(false);
         } catch (Exception e) {
-            throw new GOLUSandException("Произошла ошибка при запуске рендера!", e);
+            throw new GOLUSException("Произошла ошибка при запуске рендера!", e);
         }
     }
 
@@ -23,7 +23,7 @@ public class Render {
         try{
             GL.Destroy(); GL = null;
         } catch (Exception e) {
-            throw new GOLUSandException("Произошла ошибка при завершении рендера!", e);
+            throw new GOLUSException("Произошла ошибка при завершении рендера!", e);
         }
     }
 

@@ -71,6 +71,7 @@ public class Main {
 
         W.SizeCopy(WindowSize);
 
+        World.Tick();
         Render.Main();
 
         WL.Thread.ClampFPS(120, FST);
