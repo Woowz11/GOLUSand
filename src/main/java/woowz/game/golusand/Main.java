@@ -1,5 +1,6 @@
 package woowz.game.golusand;
 
+import woowz.game.golusand.tile.World;
 import woowz.lib.Logger;
 import woowz.lib.WL;
 import woowz.lib.object.GL;
@@ -30,6 +31,7 @@ public class Main {
     }
 
     public static Window W;
+    public static World World;
 
     public static void Run(String[] Args){
         WL.Logger.Start();
@@ -45,6 +47,8 @@ public class Main {
 
             Render.Start();
 
+            World = new World(128, 128);
+
             while(!W.ShouldClose()){
                 Tick();
             }
@@ -58,6 +62,8 @@ public class Main {
     }
 
     public static Vec2I WindowSize = new Vec2I();
+    public static int    __FPS_Timer = 100;
+    public static double __FPS = -1;
     public static void Tick(){
         long FST = WL.System.Time.Nanosecond();
         WL.GLFW.Tick();
@@ -72,7 +78,13 @@ public class Main {
         double DT  = WL.Thread.DeltaTime(WL.System.Time.Nanosecond() - FST);
         double FPS = WL.Thread.FPS(DT);
 
-        W.Title("GOLUSand: " + FPS);
+        __FPS_Timer++;
+        if(__FPS_Timer > 50){
+            __FPS_Timer = 0;
+            __FPS = FPS;
+        }
+
+        W.Title("GOLUSand: " + __FPS + " (" + DT + ")");
 
         W.ShowGraphic();
     }
