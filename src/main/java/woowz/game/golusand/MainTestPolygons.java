@@ -18,12 +18,12 @@ import woowz.lib.object.vector.generated.Vec2I;
 import java.nio.FloatBuffer;
 import java.util.Random;
 
-public class StressMain {
+public class MainTestPolygons {
     // настройка: сколько треугольников рисовать
     // Можно увеличивать, но учти память: каждый треугольник = 3 вершины, каждая вершина = 6 float (pos.xyz + color.rgb)
     // floatsTotal = TRIANGLES * 3 * 6
     // bytes = floatsTotal * 4
-    private static final int TRIANGLES = 200000; // стартовое значение (20k треугольников)
+    private static final int TRIANGLES = 20000 * 3; // стартовое значение (20k треугольников)
     // Пример оценки: 20k * 3 * 6 = 360k floats = 1.44 MB (в байтах ~1.44MB?) -> на самом деле 360k * 4 = 1.44MB, ок.
     // Увеличь до 200k если хочешь жёстче, но следи за GPU/CPU и выделением памяти.
 
@@ -35,7 +35,7 @@ public class StressMain {
         MyUniform(String Name, UniformType Type){ this.Name = Name; this.Type = Type; }
         @Override public String Name() { return Name; }
         @Override public UniformType Type() { return Type; }
-        @Override public Object Default() { return 0f; }
+        @Override public Object Default() { return null; }
     }
 
     public static Window W;
@@ -49,8 +49,8 @@ public class StressMain {
         try {
             WL.GLFW.Start();
 
-            W = new Window(new Window.Config().DebugGL(true));
-            GL = new GL(W.GL);
+            W  = new Window(new Window.Config().DebugGL(true));
+            GL = new GL(W.Graphic);
             W.OnClose((W_) -> {
                 Logger.Info("Закрытие окна...");
                 GL.Destroy(); GL = null;
@@ -102,7 +102,7 @@ void main() {
 
             // предупреждение о памяти
             long bytes = (long) floatsTotal * 4L;
-            Logger.Info("Stress test: TRIANGLES=" + TRIANGLES + ", vertices=" + verts + ", floats=" + floatsTotal + ", bytes=" + bytes);
+            Logger.Info("Stress test: TRIANGLES=" + (TRIANGLES/3) + ", vertices=" + verts + ", floats=" + floatsTotal + ", bytes=" + bytes);
 
             FloatBuffer buf = WL.Byte.From(new float[floatsTotal]);
 
@@ -149,33 +149,30 @@ void main() {
             // цвет -> location = 1, vec3
             VAO.Add(vbo, 1, VertexConfig.Count.Three, false, stride, offsetColor);
 
-            // сбросим uniform стек и установим default для времени
-            Program.ResetUniforms();
-            Program.PushF(MyUniform.Time, 0f);
-
             // main loop
             long frame = 0;
             float FPS = -1;
             float FPST = 1000;
             float FPSS = -1;
+            Vec2I WindowSize = new Vec2I();
             while (!W.ShouldClose()) {
                 frame++;
                 long FST = WL.System.Time.Nanosecond();
+                WL.GLFW.Tick();
 
-                Vec2I WindowSize = new Vec2I();
                 W.SizeCopy(WindowSize);
                 GL.Viewport(Vec2I.Zero, WindowSize);
 
-                GL.Render.Clear(ColorF.Aqua);
+                GL.Render.Clear(ColorF.Yellow);
 
-                // обновляем uniform времени (секунды)
-                float timeSec = (float) (frame / 60.0); // примерная замена, можно считать точнее
+                Program.ResetUniforms();
+                float timeSec = (float) (frame / 10.0);
                 Program.PushF(MyUniform.Time, timeSec);
                 Program.UseUniforms();
 
                 VAO.Draw(DrawMode.Triangle, verts);
 
-                //WL.Thread.ClampFPS(120, FST);
+                WL.Thread.ClampFPS(120, FST);
                 FPS = (int)WL.Thread.FPS(WL.Thread.DeltaTime(WL.System.Time.Nanosecond() - FST));
                 FPST++;
                 if(FPST > 300){
@@ -183,8 +180,7 @@ void main() {
                     FPSS = FPS;
                 }
                 W.Title("Stress GOLUSand: triangles: " + TRIANGLES + " fps: " + FPSS + " | " + FPS);
-                W.Tick();
-                WL.GLFW.Tick();
+                W.ShowGraphic();
             }
 
         } catch (Exception e) {

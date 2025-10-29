@@ -19,7 +19,7 @@ import java.nio.FloatBuffer;
 
 public class Main {
     public enum MyUniform implements Uniform{
-        Test("Test", UniformType.Float);
+        Test("Test", UniformType.Vec4F);
 
         private final String Name;
         private final UniformType Type;
@@ -49,7 +49,7 @@ public class Main {
             WL.GLFW.Start();
 
             W = new Window(new Window.Config().DebugGL(true));
-            GL = new GL(W.GL);
+            GL = new GL(W.Graphic);
             W.OnClose((W_) -> {
                 Logger.Info("Закрытие окна...");
                 GL.Destroy(); GL = null;
@@ -70,10 +70,10 @@ void main() {
 #version 430 core
 out vec4 FragColor;
 
-uniform float Test;
+uniform vec4 Test;
 
 void main() {
-    FragColor = vec4(Test, 0.2, 0.2, 1);
+    FragColor = Test;
 }
 """);
 
@@ -86,12 +86,12 @@ void main() {
                  1, -1, 0
             });
 
-            VAO = new VertexConfig(GL);
-            VAO.Bind();
-
             GLBuffer VBO = new GLBuffer(GL, GLBuffer.BufferType.Float);
             VBO.Bind();
             VBO.Set(Polygons);
+
+            VAO = new VertexConfig(GL);
+            VAO.Bind();
 
             VAO.Add(VBO, 0, VertexConfig.Count.Three, false, 3 * WLByte.ByteSize.Float.Size, 0);
 
@@ -110,6 +110,7 @@ void main() {
     public static Vec2I WindowSize = new Vec2I();
     public static void Tick(){
         long FST = WL.System.Time.Nanosecond();
+        WL.GLFW.Tick();
 
         W.SizeCopy(WindowSize);
 
@@ -122,9 +123,7 @@ void main() {
 
         W.Title("GOLUSand: " + FPS);
 
-        W.Tick();
-
-        WL.GLFW.Tick();
+        W.ShowGraphic();
     }
 
     private static int i = 0;
@@ -136,7 +135,7 @@ void main() {
         GL.Render.Clear(ColorF.Aqua);
 
         Program.ResetUniforms();
-        Program.PushF(MyUniform.Test, (float) Math.abs(Math.sin((float) i / 100)));
+        Program.Push4F(MyUniform.Test, (float) Math.abs(Math.sin((float) i / 100)), (float) Math.abs(Math.sin((float) i / 200)), (float) Math.abs(Math.sin((float) i / 300)), 1);
 
         Program.UseUniforms();
         VAO.Draw(DrawMode.Triangle, 3);
