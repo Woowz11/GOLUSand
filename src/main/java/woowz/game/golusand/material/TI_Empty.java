@@ -1,0 +1,7 @@
+package woowz.game.golusand.material;
+
+import woowz.game.golusand.tile.info.TSoft;
+
+public class TI_Empty extends TSoft {
+    public static TI_Empty Self = new TI_Empty();
+}

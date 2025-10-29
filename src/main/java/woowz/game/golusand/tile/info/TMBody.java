@@ -1,4 +1,5 @@
 package woowz.game.golusand.tile.info;
 
-public class TBase {
+public enum TMBody {
+    Hard, Soft, Flow
 }

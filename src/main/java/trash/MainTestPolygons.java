@@ -1,4 +1,4 @@
-package woowz.game.golusand;
+package trash;
 
 import woowz.lib.Logger;
 import woowz.lib.WL;

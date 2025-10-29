@@ -12,9 +12,9 @@ public class World {
             this.Width = Width; this.Height = Height;
 
             Tiles = new Tile[Height][Width];
-            for(int y = 0; y < Height; y++){
-                for(int x = 0; x < Width; x++){
-                    Tiles[x][y] = new Tile();
+            for(int Y = 0; Y < Height; Y++){
+                for(int X = 0; X < Width; X++){
+                    Tiles[X][Y] = new Tile(this, X, Y);
                 }
             }
         } catch (Exception e) {

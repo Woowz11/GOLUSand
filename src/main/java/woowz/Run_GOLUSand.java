@@ -1,9 +1,9 @@
 package woowz;
 
-import woowz.game.golusand.MainTestVertexConfigs;
+import woowz.game.golusand.Main;
 
 public class Run_GOLUSand {
     public static void main(String[] Args) {
-        MainTestVertexConfigs.Run(Args);
+        Main.Run(Args);
     }
 }
