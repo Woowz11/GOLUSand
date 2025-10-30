@@ -7,6 +7,7 @@ import woowz.lib.object.GL;
 import woowz.lib.object.Uniform;
 import woowz.lib.object.enums.UniformType;
 import woowz.lib.object.glfw.Window;
+import woowz.lib.object.vector.generated.Vec2D;
 import woowz.lib.object.vector.generated.Vec2I;
 
 public class Main {
@@ -62,6 +63,9 @@ public class Main {
     }
 
     public static Vec2I WindowSize = new Vec2I();
+    public static Vec2D MousePosition = new Vec2D();
+    public static Vec2D MouseDCPosition = new Vec2D();
+
     public static int    __FPS_Timer = 100;
     public static double __FPS = -1;
     public static void Tick(){
@@ -70,6 +74,8 @@ public class Main {
         if(W.Closed()){ return; }
 
         W.SizeCopy(WindowSize);
+        W.MouseCopy(MousePosition);
+        W.MouseDCCopy(MouseDCPosition);
 
         World.Tick();
         Render.Main();

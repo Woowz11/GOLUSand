@@ -1,16 +1,16 @@
 package woowz.game.golusand.tile;
 
 import woowz.game.golusand.GOLUSException;
+import woowz.game.golusand.Main;
 import woowz.game.golusand.RenderLayer;
 import woowz.game.golusand.material.TI_Empty;
-import woowz.game.golusand.material.TI_Iron;
 import woowz.game.golusand.material.TI_Sand;
-import woowz.game.golusand.material.TI_Water;
 import woowz.game.golusand.tile.info.TFlow;
 import woowz.game.golusand.tile.info.THard;
 import woowz.game.golusand.tile.info.TMRenderType;
 import woowz.game.golusand.tile.info.TMaterial;
 import woowz.lib.Logger;
+import woowz.lib.WL;
 import woowz.lib.exception.IncorrectException;
 
 import java.util.HashMap;
@@ -46,6 +46,7 @@ public class World {
     /** Получить клетку */
     public Tile Get(int X, int Y){ CheckBounds(X, Y); return Tiles[Y][X]; }
 
+    /** Установить клетку */
     public World Set(int X, int Y, THard Material){
         try{
             return UpdateTileRender(Get(X, Y).Set(Material));
@@ -54,6 +55,7 @@ public class World {
         }
     }
 
+    /** Установить клетку */
     public World Set(int X, int Y, TFlow Material){
         try{
             return UpdateTileRender(Get(X, Y).Set(Material));
@@ -61,6 +63,9 @@ public class World {
             throw new GOLUSException("Произошла ошибка при установке ячейки [" + Material + "]!\nТип: Flow\nКоординаты: " + X + ", " + Y, e);
         }
     }
+
+    /** Установить клетку */
+    public World Set(int X, int Y, THard Hard, TFlow Flow){ return Set(X, Y, Hard).Set(X, Y, Flow); }
 
     private final Map<TMaterial, RenderLayer> Layers = new HashMap<>();
 
@@ -109,39 +114,14 @@ public class World {
     }
 
 
-    public void DrawTileRealtime(int X, int Y, TMaterial Material){
-        try {
-            // Проверяем границы
-            if(X < 0 || X >= Width || Y < 0 || Y >= Height) return;
-
-            // Устанавливаем материал тайла
-            if(Material instanceof THard){
-                Set(X, Y, (THard) Material);
-            } else if(Material instanceof TFlow){
-                Set(X, Y, (TFlow) Material);
-            }
-
-            // Теперь тайл автоматически добавлен в нужный RenderLayer
-            // Старый слой очищен через синхронизацию внутри UpdateTileRender
-        } catch(Exception e){
-            Logger.Error("Ошибка при рисовании тайла в реальном времени!", e);
-        }
-    }
+    /** Переводит локальную координату (-1.0 - 1.0) в мировую координату (0 - Width) */
+    public int LocalToWorld(double V, boolean ThatX){ return WL.Math.Clamp((int)((V+1)/2 * (ThatX ? Width : Height)), 0, (ThatX ? Width : Height) - 1); }
 
     public World Tick(){
-        int X = (int)(Math.random() * Width);
-        int Y = (int)(Math.random() * Height);
+        int X = LocalToWorld(Main.MouseDCPosition.X(), true);
+        int Y = LocalToWorld(Main.MouseDCPosition.Y(), true);
 
-        // Рисуем случайный материал
-        TMaterial mat;
-        switch((int)(Math.random() * 4)){
-            case 0: mat = TI_Iron.Self; break;
-            case 1: mat = TI_Water.Self; break;
-            case 2: mat = TI_Sand.Self; break;
-            default: mat = TI_Empty.Self; break;
-        }
-
-        DrawTileRealtime(X, Y, mat);
+        Set(X, Y, Get(X, Y).Hard.equals(TI_Empty.Self) ? TI_Sand.Self : TI_Empty.Self);
 
         return this;
     }
