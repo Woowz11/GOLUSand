@@ -17,7 +17,8 @@ import java.util.Map;
 public class RenderLayer {
     public final int Width;
     public final int Height;
-    public final float TileSize;
+    public final float TileSizeX;
+    public final float TileSizeY;
 
     private final GL GL;
     private final VertexConfig VAO;
@@ -26,17 +27,17 @@ public class RenderLayer {
 
     public final TMaterial Material;
 
-    public final int TileByteSize = (6 * (3 + 4));
+    public final int TileFloatSize = (6 * (3 + 4));
 
     public RenderLayer(TMaterial Material, int Width, int Height){
         try{
             this.GL = Render.GL;
             this.Material = Material;
             this.Width = Width; this.Height = Height;
-            this.TileSize = 2f / Math.max(Width, Height);
+            this.TileSizeX = 2f / Width ;
+            this.TileSizeY = 2f / Height;
 
-            V = new float[Width * Height * TileByteSize];
-            TileOffsets = new HashMap<>();
+            V = new float[TileFloatSize];
 
             Shader ShaderV = new Shader(GL, Shader.ShaderType.Vertex, """
 #version 430 core
@@ -79,45 +80,59 @@ void main() {
     private final float[] V;
     private int V_Count = 0;
 
-    private final Map<Long, Integer> TileOffsets;
+    private final Map<Long, Integer> TileOffsets  = new HashMap<>();
+    private final Map<Integer, Long> OffsetToHash = new HashMap<>();
 
     private long HashXY(int X, int Y){ return ((long) X << 32) | (Y & 0xFFFFFFFFL); }
 
     public void AddTile(int X, int Y, float R, float G, float B, float A){
-        float S = TileSize;
+        float SX = TileSizeX;
+        float SY = TileSizeY;
 
-        float PX = -1 + X * S;
-        float PY = -1 + Y * S;
-
-        RemoveTile(X, Y);
+        float PX = -1 + X * SX;
+        float PY = -1 + Y * SY;
 
         float[] Tile = {
-                PX    , PY    , 0, R, G, B, A,
-                PX + S, PY    , 0, R, G, B, A,
-                PX + S, PY + S, 0, R, G, B, A,
+                PX     , PY     , 0, R, G, B, A,
+                PX + SX, PY     , 0, R, G, B, A,
+                PX + SX, PY + SY, 0, R, G, B, A,
 
-                PX    , PY    , 0, R, G, B, A,
-                PX + S, PY + S, 0, R, G, B, A,
-                PX    , PY + S, 0, R, G, B, A
+                PX     , PY     , 0, R, G, B, A,
+                PX + SX, PY + SY, 0, R, G, B, A,
+                PX     , PY + SY, 0, R, G, B, A
         };
 
-        WL.Byte.Put(V, Tile, V_Count);
-        TileOffsets.put(HashXY(X, Y), V_Count);
-        V_Count += Tile.length;
+        Long    Hash   = HashXY(X, Y);
+        Integer Offset = TileOffsets.remove(Hash);
+
+        if(Offset != null){
+            WL.Byte.Put(V, Tile, Offset);
+        }else{
+            ensureVCapacity(V_Count + TileFloatSize);
+            WL.Byte.Put(V, Tile, V_Count);
+            TileOffsets .put(Hash, V_Count);
+            OffsetToHash.put(V_Count, Hash);
+            V_Count += TileFloatSize;
+        }
 
         V_Changed = true;
     }
 
     public void RemoveTile(int X, int Y){
-        Long Hash = HashXY(X, Y);
-        Integer Offset = TileOffsets.remove(Hash);
-        if(Offset == null){ return; }
+        Long    Hash   = HashXY(X, Y);
+        Integer Offset_ = TileOffsets.remove(Hash);
+        if(Offset_ == null){ return; }
 
-        for(int i = 0; i < TileByteSize; i++){
-            V[Offset + i] = 0;
+        int Offset = Offset_;
+        OffsetToHash.remove(Offset);
+
+        int LastTileOffset = V_Count - TileFloatSize;
+
+        if(Offset != LastTileOffset && LastTileOffset >= 0){
+            float[] Temp = new float[TileFloatSize];
+            System.arraycopy(V, LastTileOffset, Temp, 0, TileFloatSize);
+            WL.Byte.Put(V, Temp, Offset);
         }
-
-        V_Changed = true;
     }
 
     public void RemoveAllTiles(){
@@ -125,6 +140,24 @@ void main() {
         TileOffsets.clear();
         Arrays.fill(V, 0);
         V_Changed = true;
+    }
+
+    private void ensureVCapacity(int requiredBytes){
+        if(V == null){
+            int newSize = Math.max(1024, requiredBytes + 512);
+            V = new byte[newSize];
+            return;
+        }
+        if(requiredBytes <= V.length) return;
+
+        // увеличиваем в 1.5-2 раза пока не покроем requiredBytes
+        int newSize = V.length;
+        while(newSize < requiredBytes){
+            newSize = Math.max(newSize * 2, newSize + 1024);
+        }
+        byte[] newV = new byte[newSize];
+        System.arraycopy(V, 0, newV, 0, V_Count); // копируем только реально занятые байты
+        V = newV;
     }
 
     private boolean V_Changed = false;

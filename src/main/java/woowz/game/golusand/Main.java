@@ -41,14 +41,16 @@ public class Main {
 
             W = new Window(new Window.Config().DebugGL(true));
             Render.GL = new GL(W.Graphic);
-            W.OnClose((W_) -> {
+            W.OnClose.Add((W_) -> {
                 Logger.Info("Закрытие окна...");
                 Render.Stop();
             });
 
+            Controller.Start();
+
             Render.Start();
 
-            World = new World(128, 128);
+            World = new World(100, 5);
 
             while(!W.ShouldClose()){
                 Tick();
@@ -77,6 +79,7 @@ public class Main {
         W.MouseCopy(MousePosition);
         W.MouseDCCopy(MouseDCPosition);
 
+        Controller.Tick();
         World.Tick();
         Render.Main();
 

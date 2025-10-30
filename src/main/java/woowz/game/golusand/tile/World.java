@@ -1,10 +1,7 @@
 package woowz.game.golusand.tile;
 
 import woowz.game.golusand.GOLUSException;
-import woowz.game.golusand.Main;
 import woowz.game.golusand.RenderLayer;
-import woowz.game.golusand.material.TI_Empty;
-import woowz.game.golusand.material.TI_Sand;
 import woowz.game.golusand.tile.info.TFlow;
 import woowz.game.golusand.tile.info.THard;
 import woowz.game.golusand.tile.info.TMRenderType;
@@ -118,11 +115,6 @@ public class World {
     public int LocalToWorld(double V, boolean ThatX){ return WL.Math.Clamp((int)((V+1)/2 * (ThatX ? Width : Height)), 0, (ThatX ? Width : Height) - 1); }
 
     public World Tick(){
-        int X = LocalToWorld(Main.MouseDCPosition.X(), true);
-        int Y = LocalToWorld(Main.MouseDCPosition.Y(), true);
-
-        Set(X, Y, Get(X, Y).Hard.equals(TI_Empty.Self) ? TI_Sand.Self : TI_Empty.Self);
-
         return this;
     }
 }

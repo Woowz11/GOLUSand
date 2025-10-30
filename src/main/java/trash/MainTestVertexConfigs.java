@@ -49,7 +49,10 @@ public class MainTestVertexConfigs {
 
             W = new Window(new Window.Config());
             GL = new GL(W.Graphic);
-            W.OnClose((W_) -> { GL.Destroy(); GL = null; Logger.Info("Закрытие окна..."); });
+            W.OnClose.Add((W_) -> {
+                Logger.Info("Закрытие окна...");
+                GL.Destroy(); GL = null;
+            });
 
             Shader ShaderV = new Shader(GL, Shader.ShaderType.Vertex, """
 #version 430 core

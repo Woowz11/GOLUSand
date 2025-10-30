@@ -51,7 +51,7 @@ public class MainTestPolygons {
 
             W  = new Window(new Window.Config().DebugGL(true));
             GL = new GL(W.Graphic);
-            W.OnClose((W_) -> {
+            W.OnClose.Add((W_) -> {
                 Logger.Info("Закрытие окна...");
                 GL.Destroy(); GL = null;
             });

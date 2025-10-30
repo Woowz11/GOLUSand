@@ -8,6 +8,7 @@ import woowz.lib.action.WLExplorer;
 import woowz.lib.action.WLLogger;
 import woowz.lib.action.WLNative;
 import woowz.lib.action.WLByte;
+import woowz.lib.action.WLFunction;
 import woowz.lib.action.WLInfo;
 import woowz.lib.action.WLGLFW;
 
@@ -23,6 +24,7 @@ public final class WL {
 	public static final WLLogger Logger = new WLLogger();
 	public static final WLNative Native = new WLNative();
 	public static final WLByte Byte = new WLByte();
+	public static final WLFunction Function = new WLFunction();
 	public static final WLInfo Info = new WLInfo();
 	public static final WLGLFW GLFW = new WLGLFW();
 }
