@@ -80,7 +80,7 @@ public class World {
     }
 
     public World UpdateTileRender(Tile T){
-        for(RenderLayer Layer : Layers.values()){ Layer.RemoveTile(T.X, T.Y); }
+        //for(RenderLayer Layer : Layers.values()){ Layer.RemoveTile(T.X, T.Y); }
 
         return UpdateTileRender(T.Hard, T).UpdateTileRender(T.Flow, T);
     }
@@ -91,7 +91,7 @@ public class World {
 
             RenderLayer Layer = GetOrCreateLayer(Material);
 
-            Layer.AddTile(T.X, T.Y, Material.Color().R(), Material.Color().G(), Material.Color().B(), Material.Color().A());
+            //Layer.AddTile(T.X, T.Y, Material.Color().R(), Material.Color().G(), Material.Color().B(), Material.Color().A());
 
             return this;
         } catch (Exception e) {

@@ -1,26 +1,7 @@
 package trash;
 
-import woowz.lib.Logger;
-import woowz.lib.WL;
-import woowz.lib.action.WLByte;
-import woowz.lib.object.GL;
-import woowz.lib.object.GLProgram;
-import woowz.lib.object.Shader;
-import woowz.lib.object.Uniform;
-import woowz.lib.object.buffer.GLBuffer;
-import woowz.lib.object.buffer.VertexConfig;
-import woowz.lib.object.color.generated.ColorF;
-import woowz.lib.object.enums.DrawMode;
-import woowz.lib.object.enums.UniformType;
-import woowz.lib.object.glfw.Window;
-import woowz.lib.object.vector.generated.Vec2I;
-
-import java.nio.FloatBuffer;
-import java.util.ArrayList;
-import java.util.List;
-
 public class MainTestVertexConfigs {
-
+/*
     public enum MyUniform implements Uniform {
         Test("Test", UniformType.Vec4F),
         I   ("I"   , UniformType.Int);
@@ -192,5 +173,5 @@ void main() {
             Program.UseUniforms();
             VAO.Draw(DrawMode.Triangle, 6);
         }
-    }
+    }*/
 }

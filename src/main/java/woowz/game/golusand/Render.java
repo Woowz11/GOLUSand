@@ -1,16 +1,15 @@
 package woowz.game.golusand;
 
-import woowz.lib.object.GL;
-import woowz.lib.object.GLProgram;
-import woowz.lib.object.buffer.VertexConfig;
 import woowz.lib.object.color.generated.ColorF;
+import woowz.lib.object.gl.Program;
+import woowz.lib.object.gl.VertexConfig;
 import woowz.lib.object.vector.generated.Vec2I;
 
 public class Render {
-    public static GL GL;
+    public static woowz.lib.object.gl.GL GL;
 
     public static VertexConfig VAO;
-    public static GLProgram Program;
+    public static Program Program;
     public static void Start(){
         try{
             GL.Debug(false).DebugWL(false);

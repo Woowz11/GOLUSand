@@ -2,20 +2,15 @@ package trash;
 
 import woowz.lib.Logger;
 import woowz.lib.WL;
-import woowz.lib.action.WLByte;
-import woowz.lib.object.GL;
-import woowz.lib.object.GLProgram;
-import woowz.lib.object.Shader;
-import woowz.lib.object.Uniform;
-import woowz.lib.object.buffer.GLBuffer;
-import woowz.lib.object.buffer.VertexConfig;
+import woowz.lib.object.ByteSize;
 import woowz.lib.object.color.generated.ColorF;
 import woowz.lib.object.enums.DrawMode;
 import woowz.lib.object.enums.UniformType;
+import woowz.lib.object.gl.*;
 import woowz.lib.object.glfw.Window;
+import woowz.lib.object.massive.generated.MassiveFloat;
 import woowz.lib.object.vector.generated.Vec2I;
 
-import java.nio.FloatBuffer;
 import java.util.Random;
 
 public class MainTestPolygons {
@@ -27,7 +22,7 @@ public class MainTestPolygons {
     // Пример оценки: 20k * 3 * 6 = 360k floats = 1.44 MB (в байтах ~1.44MB?) -> на самом деле 360k * 4 = 1.44MB, ок.
     // Увеличь до 200k если хочешь жёстче, но следи за GPU/CPU и выделением памяти.
 
-    public enum MyUniform implements Uniform{
+    public enum MyUniform implements Uniform {
         Time("uTime", UniformType.Float);
 
         private final String Name;
@@ -42,7 +37,7 @@ public class MainTestPolygons {
     public static GL GL;
 
     public static VertexConfig VAO;
-    public static GLProgram Program;
+    public static Program Program;
 
     public static void Run(String[] Args){
         WL.Logger.Start();
@@ -92,7 +87,7 @@ void main() {
 }
 """);
 
-            Program = new GLProgram(GL, shaderV, shaderF);
+            Program = new Program(GL, shaderV, shaderF);
             Program.Bind();
 
             // генерация большого массива вершин: для каждого вертекса 6 float: x,y,z , r,g,b
@@ -104,7 +99,7 @@ void main() {
             long bytes = (long) floatsTotal * 4L;
             Logger.Info("Stress test: TRIANGLES=" + (TRIANGLES/3) + ", vertices=" + verts + ", floats=" + floatsTotal + ", bytes=" + bytes);
 
-            FloatBuffer buf = WL.Byte.From(new float[floatsTotal]);
+            MassiveFloat buf = new MassiveFloat(new float[floatsTotal]);
 
             // заполняем буфер случайными треугольниками в clip-space (-1..1)
             Random rnd = new Random(12345);
@@ -120,13 +115,13 @@ void main() {
                     float x = cx + (float) Math.cos(angle) * scale;
                     float y = cy + (float) Math.sin(angle) * scale;
                     float z = 0.0f; // плоско в экранных координатах
-                    buf.put(idx + 0, x);
-                    buf.put(idx + 1, y);
-                    buf.put(idx + 2, z);
+                    buf.Set(idx + 0, x);
+                    buf.Set(idx + 1, y);
+                    buf.Set(idx + 2, z);
                     // цвет - рандом маленький диапазон
-                    buf.put(idx + 3, rnd.nextFloat() * 0.9f + 0.1f);
-                    buf.put(idx + 4, rnd.nextFloat() * 0.9f + 0.1f);
-                    buf.put(idx + 5, rnd.nextFloat() * 0.9f + 0.1f);
+                    buf.Set(idx + 3, rnd.nextFloat() * 0.9f + 0.1f);
+                    buf.Set(idx + 4, rnd.nextFloat() * 0.9f + 0.1f);
+                    buf.Set(idx + 5, rnd.nextFloat() * 0.9f + 0.1f);
                 }
             }
 
@@ -134,15 +129,15 @@ void main() {
             VAO = new VertexConfig(GL);
             VAO.Bind();
 
-            GLBuffer vbo = new GLBuffer(GL, GLBuffer.BufferType.Float);
+            Buffer vbo = new Buffer(GL, Buffer.BufferType.Float);
             vbo.Bind();
             // используем явный размер (в байтах) и буфер
             vbo.Set(buf);
 
             // stride = 6 * 4 = 24 байта, offset для цвета = 3 * 4 = 12 байт
-            int stride = floatsPerVertex * WLByte.ByteSize.Float.Size;
+            int stride = floatsPerVertex * ByteSize.Float;
             long offsetPos = 0;
-            long offsetColor = 3L * WLByte.ByteSize.Float.Size;
+            long offsetColor = 3L * ByteSize.Float;
 
             // позиция -> location = 0, vec3
             VAO.Add(vbo, 0, VertexConfig.Count.Three, false, stride, offsetPos);
@@ -159,6 +154,7 @@ void main() {
                 frame++;
                 long FST = WL.System.Time.Nanosecond();
                 WL.GLFW.Tick();
+                if(W.Closed()){ return; }
 
                 W.SizeCopy(WindowSize);
                 GL.Viewport(Vec2I.Zero, WindowSize);

@@ -3,15 +3,15 @@ package woowz.game.golusand;
 import woowz.game.golusand.tile.World;
 import woowz.lib.Logger;
 import woowz.lib.WL;
-import woowz.lib.object.GL;
-import woowz.lib.object.Uniform;
 import woowz.lib.object.enums.UniformType;
+import woowz.lib.object.gl.GL;
+import woowz.lib.object.gl.Uniform;
 import woowz.lib.object.glfw.Window;
 import woowz.lib.object.vector.generated.Vec2D;
 import woowz.lib.object.vector.generated.Vec2I;
 
 public class Main {
-    public enum MyUniform implements Uniform{
+    public enum MyUniform implements Uniform {
         Test("Test", UniformType.Vec4F);
 
         private final String Name;
