@@ -1,9 +1,9 @@
 package woowz;
 
-import trash.MainTestPolygons;
+import woowz.game.golusand.Main;
 
 public class Run_GOLUSand {
     public static void main(String[] Args) {
-        MainTestPolygons.Run(Args);
+        Main.Run(Args);
     }
 }

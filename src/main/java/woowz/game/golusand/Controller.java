@@ -1,7 +1,7 @@
 package woowz.game.golusand;
 
-import woowz.game.golusand.material.TI_Empty;
-import woowz.game.golusand.material.TI_Sand;
+import woowz.game.golusand.material.M_Empty;
+import woowz.game.golusand.material.M_Sand;
 import woowz.lib.object.enums.KeyState;
 import woowz.lib.object.enums.MouseKey;
 
@@ -37,9 +37,9 @@ public class Controller {
             int Y = Main.World.LocalToWorld(Main.MouseDCPosition.Y(), false);
 
             if(MouseLeftKey){
-                Main.World.Set(X, Y, TI_Sand.Self);
+                Main.World.Set(X, Y, M_Sand.Self);
             }else if(MouseRightKey){
-                Main.World.Set(X, Y, TI_Empty.Self);
+                Main.World.Set(X, Y, M_Empty.Self);
             }
         }
     }

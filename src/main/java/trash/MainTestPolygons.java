@@ -2,10 +2,8 @@ package trash;
 
 import woowz.lib.Logger;
 import woowz.lib.WL;
-import woowz.lib.object.ByteSize;
 import woowz.lib.object.color.generated.ColorF;
-import woowz.lib.object.enums.DrawMode;
-import woowz.lib.object.enums.UniformType;
+import woowz.lib.object.enums.*;
 import woowz.lib.object.gl.*;
 import woowz.lib.object.glfw.Window;
 import woowz.lib.object.massive.generated.MassiveFloat;
@@ -55,7 +53,7 @@ public class MainTestPolygons {
             GL.Debug(true).DebugWL(true).DebugRenderWL(false);
 
             // Вершинный шейдер: position + color атрибуты (layout location 0 и 1)
-            Shader shaderV = new Shader(GL, Shader.ShaderType.Vertex, """
+            Shader shaderV = new Shader(GL, ShaderType.Vertex, """
 #version 430 core
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in vec3 aColor;
@@ -73,7 +71,7 @@ void main() {
 """);
 
             // Фрагментный шейдер: берет цвет из атрибута + модифицирует по uniform времени
-            Shader shaderF = new Shader(GL, Shader.ShaderType.Fragment, """
+            Shader shaderF = new Shader(GL, ShaderType.Fragment, """
 #version 430 core
 in vec3 vColor;
 out vec4 FragColor;
@@ -129,20 +127,15 @@ void main() {
             VAO = new VertexConfig(GL);
             VAO.Bind();
 
-            Buffer vbo = new Buffer(GL, Buffer.BufferType.Float);
+            Buffer vbo = new Buffer(GL, BufferType.Float);
             vbo.Bind();
             // используем явный размер (в байтах) и буфер
             vbo.Set(buf);
 
-            // stride = 6 * 4 = 24 байта, offset для цвета = 3 * 4 = 12 байт
-            int stride = floatsPerVertex * ByteSize.Float;
-            long offsetPos = 0;
-            long offsetColor = 3L * ByteSize.Float;
-
             // позиция -> location = 0, vec3
-            VAO.Add(vbo, 0, VertexConfig.Count.Three, false, stride, offsetPos);
+            VAO.Add(vbo, 0, DataCount.Three, 3, 0);
             // цвет -> location = 1, vec3
-            VAO.Add(vbo, 1, VertexConfig.Count.Three, false, stride, offsetColor);
+            VAO.Add(vbo, 1, DataCount.Three, 3, 3);
 
             // main loop
             long frame = 0;

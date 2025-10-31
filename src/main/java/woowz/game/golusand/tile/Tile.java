@@ -1,7 +1,7 @@
 package woowz.game.golusand.tile;
 
-import woowz.game.golusand.material.TI_Empty;
-import woowz.game.golusand.material.TI_Vacuum;
+import woowz.game.golusand.material.M_Empty;
+import woowz.game.golusand.material.M_Vacuum;
 import woowz.game.golusand.tile.info.TFlow;
 import woowz.game.golusand.tile.info.THard;
 import woowz.game.golusand.tile.info.TPhysic;
@@ -25,8 +25,8 @@ public class Tile {
 
         this.X = X; this.Y = Y;
 
-        this.Hard = TI_Empty .Self;
-        this.Flow = TI_Vacuum.Self;
+        this.Hard = M_Empty.Self;
+        this.Flow = M_Vacuum.Self;
 
         this.Physic = new TPhysic(this);
     }

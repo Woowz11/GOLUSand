@@ -70,7 +70,7 @@ public class World {
         try{
             RenderLayer Layer = Layers.get(Material);
             if(Layer == null){
-                Layer = new RenderLayer(Material, Width, Height);
+                Layer = new RenderLayer(Material.RenderProperties(), Width, Height);
                 Layers.put(Material, Layer);
             }
             return Layer;
@@ -87,7 +87,7 @@ public class World {
 
     public World UpdateTileRender(TMaterial Material, Tile T){
         try{
-            if(Material.RenderType() == TMRenderType.None){ return this; }
+            if(Material.RenderProperties().RenderType == TMRenderType.None){ return this; }
 
             RenderLayer Layer = GetOrCreateLayer(Material);
 

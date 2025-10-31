@@ -64,8 +64,8 @@ public class Main {
         WL.Logger.Stop();
     }
 
-    public static Vec2I WindowSize = new Vec2I();
-    public static Vec2D MousePosition = new Vec2D();
+    public static Vec2I WindowSize      = new Vec2I();
+    public static Vec2D MousePosition   = new Vec2D();
     public static Vec2D MouseDCPosition = new Vec2D();
 
     public static int    __FPS_Timer = 100;
@@ -75,8 +75,8 @@ public class Main {
         WL.GLFW.Tick();
         if(W.Closed()){ return; }
 
-        W.SizeCopy(WindowSize);
-        W.MouseCopy(MousePosition);
+        W.SizeCopy   (WindowSize     );
+        W.MouseCopy  (MousePosition  );
         W.MouseDCCopy(MouseDCPosition);
 
         Controller.Tick();

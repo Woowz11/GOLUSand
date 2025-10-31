@@ -1,5 +1,5 @@
 package woowz.game.golusand.tile.info;
 
-public abstract class THard extends TMaterial{
-    @Override public TMBody Body(){ return TMBody.Hard; }
+public interface THard extends TMaterial{
+    default TMBody Body(){ return TMBody.Hard; }
 }
