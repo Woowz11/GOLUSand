@@ -1,6 +1,7 @@
 package woowz.game.golusand;
 
 import woowz.game.golusand.tile.info.TMRender;
+import woowz.lib.WL;
 import woowz.lib.object.enums.*;
 import woowz.lib.object.gl.*;
 import woowz.lib.object.massive.generated.MassiveByte;
@@ -11,7 +12,7 @@ public class RenderLayer {
     public final int W;
     public final int H;
 
-    public static enum MyUniform implements Uniform {
+    public enum MyUniform implements Uniform {
         Test("Test", UniformType.Texture);
 
         private final String Name;
@@ -86,6 +87,7 @@ void main() {
                     I,I,0,I,   0,I,I,I,   I,0,I,I,
                     I,I,I,I,   I,I,I,I,   I,I,I,I,
             });
+            WL.Byte.Flip(Pixels, 3, 3, 4, false, true);
 
             TestTexture.Set(Pixels);
 

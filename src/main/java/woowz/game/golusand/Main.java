@@ -3,34 +3,12 @@ package woowz.game.golusand;
 import woowz.game.golusand.tile.World;
 import woowz.lib.Logger;
 import woowz.lib.WL;
-import woowz.lib.object.enums.UniformType;
 import woowz.lib.object.gl.GL;
-import woowz.lib.object.gl.Uniform;
 import woowz.lib.object.glfw.Window;
 import woowz.lib.object.vector.generated.Vec2D;
 import woowz.lib.object.vector.generated.Vec2I;
 
 public class Main {
-    public enum MyUniform implements Uniform {
-        Test("Test", UniformType.Vec4F);
-
-        private final String Name;
-        private final UniformType Type;
-        MyUniform(String Name, UniformType Type){ this.Name = Name; this.Type = Type; }
-
-        @Override public String Name() {
-            return Name;
-        }
-
-        @Override public UniformType Type() {
-            return Type;
-        }
-
-        @Override public Object Default() {
-            return null;
-        }
-    }
-
     public static Window W;
     public static World World;
 
@@ -85,8 +63,9 @@ public class Main {
 
         WL.Thread.ClampFPS(120, FST);
 
-        double DT  = WL.Thread.DeltaTime(WL.System.Time.Nanosecond() - FST);
-        double FPS = WL.Thread.FPS(DT);
+        long FET = WL.System.Time.Nanosecond() - FST;
+        double DT  = WL.Thread.DeltaTime(FET, 120);
+        double FPS = WL.Thread.FPS(FET);
 
         __FPS_Timer++;
         if(__FPS_Timer > 50){

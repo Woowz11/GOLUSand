@@ -162,7 +162,7 @@ void main() {
                 VAO.Draw(DrawMode.Triangle, verts);
 
                 WL.Thread.ClampFPS(120, FST);
-                FPS = (int)WL.Thread.FPS(WL.Thread.DeltaTime(WL.System.Time.Nanosecond() - FST));
+                FPS = (int)WL.Thread.FPS(WL.System.Time.Nanosecond() - FST);
                 FPST++;
                 if(FPST > 300){
                     FPST = 0;
