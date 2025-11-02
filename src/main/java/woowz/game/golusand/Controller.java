@@ -1,6 +1,7 @@
 package woowz.game.golusand;
 
 import woowz.game.golusand.material.*;
+import woowz.game.golusand.tile.Tile;
 import woowz.game.golusand.tile.info.Material;
 import woowz.lib.Logger;
 import woowz.lib.WL;
@@ -14,6 +15,7 @@ public class Controller {
     private static boolean MouseRightKey  = false;
     private static boolean MouseMiddleKey = false;
     private static boolean ShiftKey = false;
+    private static boolean AltKey = false;
     public static void Start(){
         try{
             Main.W.OnMouseKey.Add((W_, Key, State) -> {
@@ -50,10 +52,20 @@ public class Controller {
                         SelectMaterial(M_Rock.Self);
                     }
 
+                    if(Key == KeyboardKey.Space){ TimeScale(__TimeScale == 0 ? 1 : 0); }
+
+                         if(Key == KeyboardKey.N1){ TimeScale(0.5f); }
+                    else if(Key == KeyboardKey.N2){ TimeScale(1); }
+                    else if(Key == KeyboardKey.N3){ TimeScale(2); }
+
                     if(Key == KeyboardKey.ShiftL){ ShiftKey = true; }
+                    if(Key == KeyboardKey.AltL){ AltKey = true; }
                 }
 
-                if(State == KeyState.Release){ if(Key == KeyboardKey.ShiftL){ ShiftKey = false; } }
+                if(State == KeyState.Release){
+                    if(Key == KeyboardKey.ShiftL){ ShiftKey = false; }
+                    if(Key == KeyboardKey.AltL){ AltKey = false; }
+                }
             });
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при запуске рендера!", e);
@@ -68,6 +80,16 @@ public class Controller {
         WL.System.Beep();
     }
 
+    public static void TimeScale(float TimeScale){
+        if(TimeScale == __TimeScale){ return; }
+        __TimeScale = TimeScale;
+        Main.World.TimeScale = TimeScale;
+        Logger.Info("Установлена скорость времени: " + TimeScale);
+
+        WL.System.Beep();
+    }
+    private static float __TimeScale = 1;
+
     private static Material SelectedMaterial = M_Sand.Self;
 
     private static int OldMouseX = WL.Math.NaNInt;
@@ -80,6 +102,12 @@ public class Controller {
             if(MouseLeftKey){
                 if(ShiftKey || Main.World.Get(X, Y).Hard == M_Empty.Self) {
                     Main.World.Set(X, Y, SelectedMaterial);
+
+                    if(AltKey){
+                        Tile T = Main.World.Get(X, Y);
+                        T.PhysicHard.VelocityX += (float) (Math.random() - 0.5f) * 25;
+                        T.PhysicHard.VelocityY += (float) (Math.random() - 0.5f) * 25;
+                    }
                 }
             }else if(MouseRightKey) {
                 Main.World.Set(X, Y, M_Empty.Self);

@@ -3,10 +3,7 @@ package woowz.game.golusand.tile;
 import woowz.game.golusand.GOLUSException;
 import woowz.game.golusand.Render;
 import woowz.game.golusand.RenderLayer;
-import woowz.game.golusand.tile.info.MFlow;
-import woowz.game.golusand.tile.info.MHard;
-import woowz.game.golusand.tile.info.Material;
-import woowz.game.golusand.tile.info.TMRenderType;
+import woowz.game.golusand.tile.info.*;
 import woowz.lib.Logger;
 import woowz.lib.WL;
 import woowz.lib.exception.IncorrectException;
@@ -19,6 +16,9 @@ public class World {
     public final int Width;
     public final int Height;
     private final Tile[][] Tiles;
+
+    /** Скорость времени */
+    public float TimeScale = 1;
 
     public World(int Width, int Height){
         try {
@@ -75,9 +75,12 @@ public class World {
 
     /** Меняет местами Hard */
     public World SwapHard(Tile A, Tile B){
-        MHard M = A.Hard;
+        MHard   M = A.Hard;
+        TPhysic P = A.PhysicHard;
         A.Hard = B.Hard;
+        A.PhysicHard = B.PhysicHard;
         B.Hard = M;
+        B.PhysicHard = P;
 
         return UpdateTileRender(A).UpdateTileRender(B);
     }
@@ -142,19 +145,27 @@ public class World {
     }
     private final Vec2F GravityCache = new Vec2F();
 
-    public World Tick(double DT){
-        for(int Y = 0; Y < Height; Y++){
-            for(int X = 0; X < Width; X++){
-                Get(X, Y).__UpdatePhysic(this, DT);
+    private float DT = WL.Math.NaNFloat;
+    public World Tick(){
+        long FST = WL.System.Time.Nanosecond();
+
+        if(DT != WL.Math.NaNFloat) {
+
+            float LocalDT = DT * TimeScale;
+            for (int Y = 0; Y < Height; Y++) {
+                for (int X = 0; X < Width; X++) {
+                    Get(X, Y).__UpdatePhysic(this, LocalDT);
+                }
+            }
+
+            for (int Y = 0; Y < Height; Y++) {
+                for (int X = 0; X < Width; X++) {
+                    Get(X, Y).__UpdateMovement(this, LocalDT);
+                }
             }
         }
 
-        for(int Y = 0; Y < Height; Y++){
-            for(int X = 0; X < Width; X++){
-                Get(X, Y).__UpdateMovement(this, DT);
-            }
-        }
-
+        DT = (float) WL.Thread.DeltaTimeReal(WL.System.Time.Nanosecond() - FST) * 100;
         return this;
     }
 }

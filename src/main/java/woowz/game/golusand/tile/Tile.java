@@ -20,10 +20,12 @@ public class Tile {
     public MFlow Flow;
 
     /** Физика клетки */
-    public final TPhysic Physic;
+    public TPhysic PhysicHard = new TPhysic();
+    public TPhysic PhysicFlow = new TPhysic();
 
     public final int X;
     public final int Y;
+
     public Tile(World World, int X, int Y){
         this.World = World;
 
@@ -31,8 +33,6 @@ public class Tile {
 
         this.Hard = M_Empty.Self;
         this.Flow = M_Vacuum.Self;
-
-        this.Physic = new TPhysic(this);
     }
 
     /** Установить дефолтные значения для этого материала */
@@ -52,22 +52,24 @@ public class Tile {
         return this;
     }
 
-    public Tile __UpdatePhysic(World W, double DT){
+    public Tile __UpdatePhysic(World W, float DT){
         try{
+            if(DT == 0){ return this; }
+
             TMPhysic P = Hard.PhysicProperties();
 
             if(P.GravityScale == 0){ return this; }
 
             Vec2F Gravity = W.Gravity(X, Y);
 
-            Physic.VelocityX += Gravity.X() * (float) DT;
-            Physic.VelocityY += Gravity.Y() * (float) DT;
+            PhysicHard.VelocityX += Gravity.X() * DT;
+            PhysicHard.VelocityY += Gravity.Y() * DT;
 
-            int XZnak = WL.Math.Znak(Physic.VelocityX);
-            int YZnak = WL.Math.Znak(Physic.VelocityY);
+            int XZnak = WL.Math.Znak(PhysicHard.VelocityX);
+            int YZnak = WL.Math.Znak(PhysicHard.VelocityY);
 
-            Physic.VelocityX = Math.min(Math.abs(Physic.VelocityX), P.MaxFallSpeed) * XZnak;
-            Physic.VelocityY = Math.min(Math.abs(Physic.VelocityY), P.MaxFallSpeed) * YZnak;
+            PhysicHard.VelocityX = Math.min(Math.abs(PhysicHard.VelocityX), P.MaxFallSpeed) * XZnak;
+            PhysicHard.VelocityY = Math.min(Math.abs(PhysicHard.VelocityY), P.MaxFallSpeed) * YZnak;
 
             return this;
         } catch (Exception e) {
@@ -75,12 +77,15 @@ public class Tile {
         }
     }
 
-    public Tile __UpdateMovement(World W, double DT){
+    public Tile __UpdateMovement(World W, float DT){
         try{
-            if(!Hard.PhysicProperties().Movable){ return this; }
+            if(DT == 0){ return this; }
 
-            float MoveX = (Physic.VelocityX * (float) DT) / 10;
-            float MoveY = (Physic.VelocityY * (float) DT) / 10;
+            TMPhysic P = Hard.PhysicProperties();
+            if(!P.Movable){ return this; }
+
+            float MoveX = (PhysicHard.VelocityX * DT);
+            float MoveY = (PhysicHard.VelocityY * DT);
 
             int Steps = Math.round(Math.max(Math.abs(MoveX), Math.abs(MoveY)));
             if(Steps == 0){ Steps = 1; }
@@ -106,10 +111,17 @@ public class Tile {
 
             W.SwapHard(this, Other);
 
-            Physic.VelocityX = 0;
-            Physic.VelocityY = 0;
-            Other.Physic.VelocityX = 0;
-            Other.Physic.VelocityY = 0;
+            TMPhysic OP = Other.Hard.PhysicProperties();
+
+            float DampingFactor = 0.001f;
+            float MassFactor = OP.Density / (P.Density + OP.Density);
+            float CollisionDamping = DampingFactor * MassFactor;
+
+            PhysicHard.VelocityX = (1 - CollisionDamping);
+            PhysicHard.VelocityY = (1 - CollisionDamping);
+
+            Other.PhysicHard.VelocityX *= (1 - CollisionDamping);
+            Other.PhysicHard.VelocityY *= (1 - CollisionDamping);
 
             return this;
         } catch (Exception e) {
@@ -121,10 +133,10 @@ public class Tile {
     public boolean __CanPutted(Tile Other){
         if(Hard == M_Empty.Self){ return true; }
 
-        TMPhysic      P = Hard.PhysicProperties();
-        TMPhysic OtherP = Other.Hard.PhysicProperties();
+        TMPhysic  P = Hard.PhysicProperties();
+        TMPhysic OP = Other.Hard.PhysicProperties();
 
-        return OtherP.Density > P.Density && P.Movable;
+        return OP.Density > P.Density && P.Movable;
     }
 
     @Override public int hashCode() { return 31 * X + Y; }

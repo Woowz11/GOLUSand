@@ -1,8 +1,6 @@
 package woowz.game.golusand.tile.info;
 
 public class TMPhysic {
-    /** Масса */
-    public float Mass = 1;
     /** Плотность материала */
     public float Density = 1;
     /** Трение поверхности материала */
@@ -10,7 +8,7 @@ public class TMPhysic {
     /** Вязкость материала (влияет на растекание) */
     public float Viscosity = 0;
     /** Максимальная скорость падения */
-    public float MaxFallSpeed = 50;
+    public float MaxFallSpeed = 20;
     /** Множитель к гравитации */
     public float GravityScale = 1;
 
