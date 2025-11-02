@@ -26,7 +26,7 @@ public class Main {
 
             Render.Start();
 
-            World = new World(128, 128);
+            World = new World(256, 256);
 
             Controller.Start();
 

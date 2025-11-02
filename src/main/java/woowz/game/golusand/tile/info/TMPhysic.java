@@ -10,9 +10,12 @@ public class TMPhysic {
     /** Вязкость материала (влияет на растекание) */
     public float Viscosity = 0;
     /** Максимальная скорость падения */
-    public float MaxFallSpeed = 10;
+    public float MaxFallSpeed = 50;
     /** Множитель к гравитации */
     public float GravityScale = 1;
+
+    /** Сдвигаемый? */
+    public boolean Movable = true;
 
     public TMPhysic(Material M){
         if(M instanceof MFlow){

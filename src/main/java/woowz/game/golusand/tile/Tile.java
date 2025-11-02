@@ -77,23 +77,39 @@ public class Tile {
 
     public Tile __UpdateMovement(World W, double DT){
         try{
+            if(!Hard.PhysicProperties().Movable){ return this; }
+
             float MoveX = (Physic.VelocityX * (float) DT) / 10;
             float MoveY = (Physic.VelocityY * (float) DT) / 10;
 
-            int TargetX = X;
-            int TargetY = Y;
+            int Steps = Math.round(Math.max(Math.abs(MoveX), Math.abs(MoveY)));
+            if(Steps == 0){ Steps = 1; }
 
-            TargetX += Math.round(MoveX);
-            TargetY += Math.round(MoveY);
+            float StepX = MoveX / Steps;
+            float StepY = MoveY / Steps;
 
-            TargetX = WL.Math.Clamp(TargetX, 0, W.Width  - 1);
-            TargetY = WL.Math.Clamp(TargetY, 0, W.Height - 1);
+            Tile Other = this;
+            int NextX = X;
+            int NextY = Y;
+            for(int i = 0; i < Steps; i++){
+                NextX = WL.Math.Clamp(Math.round(NextX + StepX), 0, W.Width  - 1);
+                NextY = WL.Math.Clamp(Math.round(NextY + StepY), 0, W.Height - 1);
 
-            Tile Below = W.Get(TargetX, TargetY);
+                Tile NextTile = W.Get(NextX, NextY);
 
-            if(Below == this){ return this; }
+                if(!NextTile.__CanPutted(this)){ break; }
 
-            Below.__Putted(W, DT, this);
+                Other = NextTile;
+            }
+
+            if(Other == this){ return this; }
+
+            W.SwapHard(this, Other);
+
+            Physic.VelocityX = 0;
+            Physic.VelocityY = 0;
+            Other.Physic.VelocityX = 0;
+            Other.Physic.VelocityY = 0;
 
             return this;
         } catch (Exception e) {
@@ -101,28 +117,14 @@ public class Tile {
         }
     }
 
-    public Tile __Putted(World W, double DT, Tile Other){
-        try{
-            TMPhysic OtherP = Other.Hard.PhysicProperties();
-            TMPhysic      P = Hard.PhysicProperties();
+    /** Эта клетка может сдвинуться от другой клетки? */
+    public boolean __CanPutted(Tile Other){
+        if(Hard == M_Empty.Self){ return true; }
 
-            boolean Massive = OtherP.Density > P.Density;
+        TMPhysic      P = Hard.PhysicProperties();
+        TMPhysic OtherP = Other.Hard.PhysicProperties();
 
-            if(Massive){
-                W.SwapHard(this, Other);
-
-                Physic.VelocityX = 0;
-                Physic.VelocityY = 0;
-                Other.Physic.VelocityX = 0;
-                Other.Physic.VelocityY = 0;
-            }else{
-                return this;
-            }
-
-            return this;
-        } catch (Exception e) {
-            throw new GOLUSException("Произошла ошибка при сдвижения ячейки [" + this + "] ячейкой [" + Other + "]!", e);
-        }
+        return OtherP.Density > P.Density && P.Movable;
     }
 
     @Override public int hashCode() { return 31 * X + Y; }

@@ -15,6 +15,7 @@ public class M_Iron extends MHard {
         Render.Color = new ColorF((float)211 / 255, 1);
 
         Physic = new TMPhysic(this);
+        Physic.Movable = false;
         Physic.Density = 2;
     }
 

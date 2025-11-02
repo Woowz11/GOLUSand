@@ -13,6 +13,7 @@ public class Controller {
     private static boolean MouseLeftKey   = false;
     private static boolean MouseRightKey  = false;
     private static boolean MouseMiddleKey = false;
+    private static boolean ShiftKey = false;
     public static void Start(){
         try{
             Main.W.OnMouseKey.Add((W_, Key, State) -> {
@@ -44,9 +45,15 @@ public class Controller {
                     }else if(Key == KeyboardKey.D2){
                         SelectMaterial(M_Iron.Self);
                     }else if(Key == KeyboardKey.D3){
-                        SelectMaterial(M_Water.Self);
+                        SelectMaterial(/*M_Water.Self*/M_Rock.Self);
+                    }else if(Key == KeyboardKey.D4){
+                        SelectMaterial(M_Rock.Self);
                     }
+
+                    if(Key == KeyboardKey.ShiftL){ ShiftKey = true; }
                 }
+
+                if(State == KeyState.Release){ if(Key == KeyboardKey.ShiftL){ ShiftKey = false; } }
             });
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при запуске рендера!", e);
@@ -71,7 +78,9 @@ public class Controller {
 
         if(!(MouseLeftKey && MouseRightKey)){
             if(MouseLeftKey){
-                Main.World.Set(X, Y, SelectedMaterial);
+                if(ShiftKey || Main.World.Get(X, Y).Hard == M_Empty.Self) {
+                    Main.World.Set(X, Y, SelectedMaterial);
+                }
             }else if(MouseRightKey) {
                 Main.World.Set(X, Y, M_Empty.Self);
             }else if(MouseMiddleKey) {
