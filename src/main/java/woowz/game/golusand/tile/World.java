@@ -62,6 +62,11 @@ public class World {
     }
 
     /** Установить клетку */
+    public World Set(int X, int Y, Material Material){
+        if(Material instanceof MHard Hard){ return Set(X, Y, Hard); }else{ MFlow Flow = (MFlow) Material; return Set(X, Y, Flow); }
+    }
+
+    /** Установить клетку */
     public World Set(int X, int Y, MHard Hard, MFlow Flow){ return Set(X, Y, Hard).Set(X, Y, Flow); }
 
     private final Map<Material, RenderLayer> Layers = new HashMap<>();

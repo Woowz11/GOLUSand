@@ -24,11 +24,11 @@ public class Main {
                 Render.Stop();
             });
 
-            Controller.Start();
-
             Render.Start();
 
-            World = new World(512, 512);
+            World = new World(128, 128);
+
+            Controller.Start();
 
             while(!W.ShouldClose()){
                 Tick();
@@ -46,7 +46,7 @@ public class Main {
     public static Vec2D MousePosition   = new Vec2D();
     public static Vec2D MouseDCPosition = new Vec2D();
 
-    public static int    __FPS_Timer = 100;
+    public static double __FPS_Timer = 100;
     public static double __FPS = -1;
     public static void Tick(){
         long FST = WL.System.Time.Nanosecond();
@@ -67,7 +67,7 @@ public class Main {
         double DT  = WL.Thread.DeltaTime(FET, 120);
         double FPS = WL.Thread.FPS(FET);
 
-        __FPS_Timer++;
+        __FPS_Timer+=DT;
         if(__FPS_Timer > 50){
             __FPS_Timer = 0;
             __FPS = FPS;

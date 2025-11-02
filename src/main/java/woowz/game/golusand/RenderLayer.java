@@ -59,7 +59,7 @@ void main() {
 """);
             Program = new Program(Render.GL, ShaderV, ShaderF);
             Program.Bind();
-            Program.Push4F(RenderLayerUniform.Color, (float) Math.random(), (float) Math.random(), (float) Math.random(), 1);
+            Program.Push4F(RenderLayerUniform.Color, RenderProperties.Color);
 
             MassiveFloat Squad = new MassiveFloat(new float[]{
                     -1, -1,
@@ -97,8 +97,9 @@ void main() {
 
             Program.PushT(RenderLayerUniform.Tiles, 0);
 
+            Program.UseUniforms();
         } catch (Exception e) {
-            throw new GOLUSException("Произошла ошибка при создании рендер слоя [" + RenderProperties + ", " + Width + "x" + Height + "]!", e);
+            throw new GOLUSException("Произошла ошибка при создании рендер слоя [\"" + Name + "\", " + RenderProperties + ", " + Width + "x" + Height + "]!", e);
         }
     }
 
@@ -123,7 +124,6 @@ void main() {
 
         TilesPlace.Bind(0);
 
-        Program.UseUniforms();
         VAO.Bind();
         VAO.Draw(DrawMode.Triangle, 6);
     }
