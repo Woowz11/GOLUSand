@@ -1,10 +1,10 @@
 package woowz.game.golusand.material;
 
+import woowz.game.golusand.tile.info.MSoft;
 import woowz.game.golusand.tile.info.TMRender;
 import woowz.game.golusand.tile.info.TMRenderType;
-import woowz.game.golusand.tile.info.TSoft;
 
-public class M_Empty implements TSoft {
+public class M_Empty extends MSoft {
     public static M_Empty Self = new M_Empty();
 
     @Override public String Name(){ return "Пустота"; }

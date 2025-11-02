@@ -1,14 +1,16 @@
 package woowz.game.golusand;
 
 import woowz.game.golusand.material.M_Empty;
+import woowz.game.golusand.material.M_Iron;
 import woowz.game.golusand.material.M_Sand;
 import woowz.lib.object.enums.KeyState;
 import woowz.lib.object.enums.MouseKey;
 
 public class Controller {
 
-    private static boolean MouseLeftKey  = false;
-    private static boolean MouseRightKey = false;
+    private static boolean MouseLeftKey   = false;
+    private static boolean MouseRightKey  = false;
+    private static boolean MouseMiddleKey = false;
     public static void Start(){
         try{
             Main.W.OnMouseKey.Add((W_, Key, State) -> {
@@ -23,6 +25,12 @@ public class Controller {
                         MouseRightKey = true;
                     }else if(State == KeyState.Release){
                         MouseRightKey = false;
+                    }
+                }else if(Key == MouseKey.Middle){
+                    if(State == KeyState.Press){
+                        MouseMiddleKey = true;
+                    }else if(State == KeyState.Release){
+                        MouseMiddleKey = false;
                     }
                 }
             });
@@ -40,6 +48,8 @@ public class Controller {
                 Main.World.Set(X, Y, M_Sand.Self);
             }else if(MouseRightKey){
                 Main.World.Set(X, Y, M_Empty.Self);
+            }else if(MouseMiddleKey){
+                Main.World.Set(X, Y, M_Iron.Self);
             }
         }
     }

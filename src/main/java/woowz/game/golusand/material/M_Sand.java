@@ -1,9 +1,9 @@
 package woowz.game.golusand.material;
 
 import woowz.game.golusand.tile.info.TMRender;
-import woowz.game.golusand.tile.info.TSoft;
+import woowz.game.golusand.tile.info.MSoft;
 
-public class M_Sand implements TSoft {
+public class M_Sand extends MSoft {
     public static M_Sand Self = new M_Sand();
 
     @Override public String Name(){ return "Песок"; }

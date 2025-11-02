@@ -2,10 +2,10 @@ package woowz.game.golusand.tile;
 
 import woowz.game.golusand.GOLUSException;
 import woowz.game.golusand.RenderLayer;
-import woowz.game.golusand.tile.info.TFlow;
-import woowz.game.golusand.tile.info.THard;
+import woowz.game.golusand.tile.info.MFlow;
+import woowz.game.golusand.tile.info.MHard;
+import woowz.game.golusand.tile.info.Material;
 import woowz.game.golusand.tile.info.TMRenderType;
-import woowz.game.golusand.tile.info.TMaterial;
 import woowz.lib.Logger;
 import woowz.lib.WL;
 import woowz.lib.exception.IncorrectException;
@@ -44,7 +44,7 @@ public class World {
     public Tile Get(int X, int Y){ CheckBounds(X, Y); return Tiles[Y][X]; }
 
     /** Установить клетку */
-    public World Set(int X, int Y, THard Material){
+    public World Set(int X, int Y, MHard Material){
         try{
             return UpdateTileRender(Get(X, Y).Set(Material));
         } catch (Exception e) {
@@ -53,7 +53,7 @@ public class World {
     }
 
     /** Установить клетку */
-    public World Set(int X, int Y, TFlow Material){
+    public World Set(int X, int Y, MFlow Material){
         try{
             return UpdateTileRender(Get(X, Y).Set(Material));
         } catch (Exception e) {
@@ -62,15 +62,15 @@ public class World {
     }
 
     /** Установить клетку */
-    public World Set(int X, int Y, THard Hard, TFlow Flow){ return Set(X, Y, Hard).Set(X, Y, Flow); }
+    public World Set(int X, int Y, MHard Hard, MFlow Flow){ return Set(X, Y, Hard).Set(X, Y, Flow); }
 
-    private final Map<TMaterial, RenderLayer> Layers = new HashMap<>();
+    private final Map<Material, RenderLayer> Layers = new HashMap<>();
 
-    public RenderLayer GetOrCreateLayer(TMaterial Material){
+    public RenderLayer GetOrCreateLayer(Material Material){
         try{
             RenderLayer Layer = Layers.get(Material);
             if(Layer == null){
-                Layer = new RenderLayer(Material.RenderProperties(), Width, Height);
+                Layer = new RenderLayer(Material.Name(), Material.RenderProperties(), Width, Height);
                 Layers.put(Material, Layer);
             }
             return Layer;
@@ -85,7 +85,7 @@ public class World {
         return UpdateTileRender(T.Hard, T).UpdateTileRender(T.Flow, T);
     }
 
-    public World UpdateTileRender(TMaterial Material, Tile T){
+    public World UpdateTileRender(Material Material, Tile T){
         try{
             if(Material.RenderProperties().RenderType == TMRenderType.None){ return this; }
 

@@ -10,6 +10,9 @@ public class Render {
     public static void Start(){
         try{
             GL.Debug(false).DebugWL(false);
+
+            GL.NA.glEnable(GL.NA.BLEND);
+            GL.NA.glBlendFunc(GL.NA.SRC_ALPHA, GL.NA.ONE_MINUS_SRC_ALPHA);
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при запуске рендера!", e);
         }

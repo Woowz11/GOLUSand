@@ -1,9 +1,9 @@
 package woowz.game.golusand.material;
 
-import woowz.game.golusand.tile.info.THard;
+import woowz.game.golusand.tile.info.MHard;
 import woowz.game.golusand.tile.info.TMRender;
 
-public class M_Iron implements THard {
+public class M_Iron extends MHard {
     public static M_Iron Self = new M_Iron();
 
     @Override public String Name(){ return "Железо"; }

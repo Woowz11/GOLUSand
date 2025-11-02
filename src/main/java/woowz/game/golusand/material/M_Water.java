@@ -1,9 +1,9 @@
 package woowz.game.golusand.material;
 
-import woowz.game.golusand.tile.info.TFlow;
+import woowz.game.golusand.tile.info.MFlow;
 import woowz.game.golusand.tile.info.TMRender;
 
-public class M_Water implements TFlow {
+public class M_Water extends MFlow {
     public static M_Water Self = new M_Water();
 
     @Override public String Name(){ return "Вода"; }
