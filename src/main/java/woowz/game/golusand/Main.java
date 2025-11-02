@@ -48,6 +48,7 @@ public class Main {
 
     public static double __FPS_Timer = 100;
     public static double __FPS = -1;
+    private static double DT = 1;
     public static void Tick(){
         long FST = WL.System.Time.Nanosecond();
         WL.GLFW.Tick();
@@ -58,13 +59,13 @@ public class Main {
         W.MouseDCCopy(MouseDCPosition);
 
         Controller.Tick();
-        World.Tick();
+        World.Tick(DT);
         Render.Main();
 
         WL.Thread.ClampFPS(120, FST);
 
-        long FET = WL.System.Time.Nanosecond() - FST;
-        double DT  = WL.Thread.DeltaTime(FET, 120);
+        long FET   = WL.System.Time.Nanosecond() - FST;
+        DT         = WL.Thread.DeltaTime(FET, 120);
         double FPS = WL.Thread.FPS(FET);
 
         __FPS_Timer+=DT;

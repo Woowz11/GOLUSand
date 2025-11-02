@@ -11,6 +11,9 @@ public abstract class Material {
     /** Рендер */
     public abstract TMRender RenderProperties();
 
+    /** Физические свойства */
+    public abstract TMPhysic PhysicProperties();
+
     @Override public int hashCode() { return Objects.hash(Name()); }
     @Override public boolean equals(Object Obj) {
         if (this == Obj){ return true; }

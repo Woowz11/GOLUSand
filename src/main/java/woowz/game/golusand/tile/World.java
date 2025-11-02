@@ -1,6 +1,7 @@
 package woowz.game.golusand.tile;
 
 import woowz.game.golusand.GOLUSException;
+import woowz.game.golusand.Render;
 import woowz.game.golusand.RenderLayer;
 import woowz.game.golusand.tile.info.MFlow;
 import woowz.game.golusand.tile.info.MHard;
@@ -9,6 +10,7 @@ import woowz.game.golusand.tile.info.TMRenderType;
 import woowz.lib.Logger;
 import woowz.lib.WL;
 import woowz.lib.exception.IncorrectException;
+import woowz.lib.object.vector.generated.Vec2F;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,6 +33,8 @@ public class World {
                     Tiles[Y][X] = new Tile(this, X, Y);
                 }
             }
+
+            Render.ApplyWorld(this);
 
             Logger.Info("Создан мир [" + Width + "x" + Height + "]!");
         } catch (Exception e) {
@@ -68,6 +72,15 @@ public class World {
 
     /** Установить клетку */
     public World Set(int X, int Y, MHard Hard, MFlow Flow){ return Set(X, Y, Hard).Set(X, Y, Flow); }
+
+    /** Меняет местами Hard */
+    public World SwapHard(Tile A, Tile B){
+        MHard M = A.Hard;
+        A.Hard = B.Hard;
+        B.Hard = M;
+
+        return UpdateTileRender(A).UpdateTileRender(B);
+    }
 
     private final Map<Material, RenderLayer> Layers = new HashMap<>();
 
@@ -107,6 +120,11 @@ public class World {
     public World Render(){
         try{
             for(RenderLayer Layer : Layers.values()){
+                if(Layer.RenderProperties.SecondLayer){ continue; }
+                Layer.Render();
+            }
+            for(RenderLayer Layer : Layers.values()){
+                if(!Layer.RenderProperties.SecondLayer){ continue; }
                 Layer.Render();
             }
             return this;
@@ -115,11 +133,28 @@ public class World {
         }
     }
 
-
     /** Переводит локальную координату (-1.0 - 1.0) в мировую координату (0 - Width) */
     public int LocalToWorld(double V, boolean ThatX){ return WL.Math.Clamp((int)((V+1)/2 * (ThatX ? Width : Height)), 0, (ThatX ? Width : Height) - 1); }
 
-    public World Tick(){
+    /** Возвращает гравитацию в указанной точке */
+    public Vec2F Gravity(int X, int Y){
+        return GravityCache.X(0).Y(-9.8f);
+    }
+    private final Vec2F GravityCache = new Vec2F();
+
+    public World Tick(double DT){
+        for(int Y = 0; Y < Height; Y++){
+            for(int X = 0; X < Width; X++){
+                Get(X, Y).__UpdatePhysic(this, DT);
+            }
+        }
+
+        for(int Y = 0; Y < Height; Y++){
+            for(int X = 0; X < Width; X++){
+                Get(X, Y).__UpdateMovement(this, DT);
+            }
+        }
+
         return this;
     }
 }

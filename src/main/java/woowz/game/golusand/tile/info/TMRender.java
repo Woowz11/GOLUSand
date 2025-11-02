@@ -8,4 +8,13 @@ public class TMRender {
 
     /** Цвет */
     public ColorF Color = ColorF.Black;
+
+    /** Рендерить после первого рендера? (для MFlow) */
+    public boolean SecondLayer = false;
+
+    public TMRender(Material Base){
+        if(Base == null){ return; }
+
+        if(Base instanceof MFlow){ SecondLayer = true; }
+    }
 }

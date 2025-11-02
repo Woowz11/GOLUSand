@@ -1,5 +1,7 @@
 package woowz.game.golusand;
 
+import woowz.game.golusand.tile.World;
+import woowz.game.golusand.tile.info.TMRender;
 import woowz.lib.object.gl.GL;
 import woowz.lib.object.color.generated.ColorF;
 import woowz.lib.object.vector.generated.Vec2I;
@@ -23,6 +25,13 @@ public class Render {
         }
     }
 
+    public static void ApplyWorld(World W){
+        TMRender SelectionRender = new TMRender(null);
+        SelectionRender.Color = new ColorF(1, 0.2f);
+        SelectionLayer = new RenderLayer("Выбор области", SelectionRender, W.Width, W.Height);
+    }
+    public static RenderLayer SelectionLayer;
+
     public static void Main(){
         GL.Viewport(Vec2I.Zero, Main.WindowSize);
 
@@ -30,6 +39,6 @@ public class Render {
 
         Main.World.Render();
 
-        Controller.SelectionRenderLayer.Render();
+        SelectionLayer.Render();
     }
 }

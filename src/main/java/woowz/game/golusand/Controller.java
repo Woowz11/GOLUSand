@@ -2,10 +2,8 @@ package woowz.game.golusand;
 
 import woowz.game.golusand.material.*;
 import woowz.game.golusand.tile.info.Material;
-import woowz.game.golusand.tile.info.TMRender;
 import woowz.lib.Logger;
 import woowz.lib.WL;
-import woowz.lib.object.color.generated.ColorF;
 import woowz.lib.object.enums.KeyState;
 import woowz.lib.object.enums.KeyboardKey;
 import woowz.lib.object.enums.MouseKey;
@@ -50,27 +48,23 @@ public class Controller {
                     }
                 }
             });
-
-            TMRender SelectionRender = new TMRender();
-            SelectionRender.Color = new ColorF(1, 0.5f, 0, 1);
-            SelectionRenderLayer = new RenderLayer("Выбор клетки", SelectionRender, Main.W.W(), Main.W.H());
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при запуске рендера!", e);
         }
     }
 
-    public static RenderLayer SelectionRenderLayer;
-
     public static void SelectMaterial(Material M){
         if(M == SelectedMaterial){ return; }
         SelectedMaterial = M;
         Logger.Info("Выбран материал: " + M);
+
+        WL.System.Beep();
     }
 
     private static Material SelectedMaterial = M_Sand.Self;
 
-    private static int OldMouseSelectionPositionX = WL.Math.NaNInt;
-    private static int OldMouseSelectionPositionY = WL.Math.NaNInt;
+    private static int OldMouseX = WL.Math.NaNInt;
+    private static int OldMouseY = WL.Math.NaNInt;
     public static void Tick(){
         int X = Main.World.LocalToWorld(Main.MouseDCPosition.X(), true );
         int Y = Main.World.LocalToWorld(Main.MouseDCPosition.Y(), false);
@@ -85,12 +79,12 @@ public class Controller {
             }
         }
 
-        if(OldMouseSelectionPositionX != X || OldMouseSelectionPositionY != Y){
-            if(!(OldMouseSelectionPositionX == WL.Math.NaNInt && OldMouseSelectionPositionY == WL.Math.NaNInt)){
-                SelectionRenderLayer.RemoveTile(OldMouseSelectionPositionX, OldMouseSelectionPositionY);
+        if(OldMouseX != X || OldMouseY != Y){
+            if(!(OldMouseX == WL.Math.NaNInt && OldMouseY == WL.Math.NaNInt)){
+                Render.SelectionLayer.RemoveTile(OldMouseX, OldMouseY);
             }
-            OldMouseSelectionPositionX = X; OldMouseSelectionPositionY = Y;
-            SelectionRenderLayer.AddTile(X, Y);
+            OldMouseX = X; OldMouseY = Y;
+            Render.SelectionLayer.AddTile(X, Y);
         }
     }
 }
