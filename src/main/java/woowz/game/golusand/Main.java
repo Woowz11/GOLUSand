@@ -28,7 +28,7 @@ public class Main {
 
             Render.Start();
 
-            World = new World(100, 5);
+            World = new World(512, 512);
 
             while(!W.ShouldClose()){
                 Tick();

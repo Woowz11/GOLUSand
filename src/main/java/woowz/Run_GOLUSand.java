@@ -1,9 +1,9 @@
 package woowz;
 
-import trash.MainTestTexture;
+import woowz.game.golusand.Main;
 
 public class Run_GOLUSand {
     public static void main(String[] Args) {
-        MainTestTexture.Run(Args);
+        Main.Run(Args);
     }
 }

@@ -6,8 +6,8 @@ import woowz.lib.object.color.generated.ColorF;
 import woowz.lib.object.enums.*;
 import woowz.lib.object.gl.*;
 import woowz.lib.object.glfw.Window;
-import woowz.lib.object.massive.generated.MassiveByte;
 import woowz.lib.object.massive.generated.MassiveFloat;
+import woowz.lib.object.massive.generated.MassiveShort;
 import woowz.lib.object.vector.generated.Vec2I;
 
 public class MainTestTexture {
@@ -86,9 +86,11 @@ void main() {
             Texture Texture = new Texture(GL, TextureType.Plane);
             Texture.Bind(0);
 
-            Texture.Filter(TextureFilter.Pixel);
+            Texture.Filter(TextureFilter.Pixel /*TextureFilter.Smooth*/);
             Texture.Wrap(TextureWrap.Tiles);
 
+            /*
+            // ПРОСТО ЦВЕТА
             Texture.Size(3, 3);
             Texture.PixelsType(Format.RGBA_B);
 
@@ -100,6 +102,47 @@ void main() {
                     I,I,I,I,   I,I,I,I,   I,I,I,I,
             });
             WL.Byte.Flip(Pixels, 3, 3, 4, false, true);
+            */
+
+            /*
+            // ЛИЦО
+            Texture.Size(4, 4);
+            Texture.PixelsType(Format.RGBA_B);
+
+            byte I = (byte)255;
+
+            MassiveByte Pixels = new MassiveByte(new byte[]{
+                    I,I,I,I,   0,0,0,0,   0,0,0,0,   I,I,I,I,
+                    0,0,0,0,   0,0,0,0,   0,0,0,0,   0,0,0,0,
+                    I,I,I,I,   0,0,0,0,   0,0,0,0,   I,I,I,I,
+                    0,0,0,0,   I,I,I,I,   I,I,I,I,   0,0,0,0,
+            });
+            WL.Byte.Flip(Pixels, 4, 4, 4, false, true);
+            */
+
+            /*
+            // ПРОСТО ЦВЕТА (FLOAT)
+            Texture.Size(4, 4);
+            Texture.PixelsType(Format.RGBA_F);
+
+            MassiveFloat Pixels = new MassiveFloat(new float[]{
+                    1,1,1,1,   0.9f,0.9f,0.9f,1,   0.8f,0.8f,0.8f,1,   0.7f,0.7f,0.7f,1,
+                    0.3f,0.3f,0.3f,1,   0.4f,0.4f,0.4f,1,   0.5f,0.5f,0.5f,1,   0.6f,0.6f,0.6f,1,
+                    0.2f,0.2f,0.2f,1,   0.1f,0.1f,0.1f,1,   0,0,0,1,   1,0.5f,0,1,
+                    1,1,1,1,   1,1,1,1,   1,1,1,1,   1,1,1,1,
+            });
+            WL.Byte.Flip(Pixels, 4, 4, 4, false, true);
+             */
+
+            Texture.Size(4, 4);
+            Texture.PixelsType(Format.RGBA_S);
+
+            MassiveShort Pixels = new MassiveShort();
+            for(int i = 0; i < 4 * 4; i++){
+                short max = (short) 0xFFFF;
+                Pixels.Put(new short[]{ max, (short) ((int)(Math.random() * 65535) & max), 0, max }, i * 4);
+            }
+            WL.Byte.Flip(Pixels, 4, 4, 4, false, true);
 
             Texture.Set(Pixels);
 
