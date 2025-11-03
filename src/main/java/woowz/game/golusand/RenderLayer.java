@@ -13,8 +13,9 @@ public class RenderLayer {
     public final int H;
 
     public enum RenderLayerUniform implements Uniform {
-        Tiles("Tiles", UniformType.Texture),
-        Color("Color", UniformType.Vec4F);
+        Tiles ("Tiles" , UniformType.Texture),
+        Color ("Color" , UniformType.Vec4F),
+        Camera("Camera", UniformType.Vec3F);
 
         private final String Name;
         private final UniformType Type;
@@ -35,8 +36,10 @@ public class RenderLayer {
 layout (location = 0) in vec2 Pos;
 out vec2 TexCoord;
 
+uniform vec3 Camera;
+
 void main() {
-    gl_Position = vec4(Pos, 0, 1);
+    gl_Position = vec4((Pos - Camera.xy) / Camera.z, 0, 1);
     TexCoord = Pos * 0.5 + 0.5;
 }
 """);
@@ -96,8 +99,6 @@ void main() {
             TilesPlace.Set(Pixels);
 
             Program.PushT(RenderLayerUniform.Tiles, 0);
-
-            Program.UseUniforms();
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при создании рендер слоя [\"" + Name + "\", " + RenderProperties + ", " + Width + "x" + Height + "]!", e);
         }
@@ -121,6 +122,16 @@ void main() {
 
     public void Render(){
         Program.Bind();
+
+        Program.Push3F(RenderLayerUniform.Camera,
+                (Controller.Camera.X * 2 / W),
+                (Controller.Camera.Y * 2 / H),
+                Controller.Camera.Zoom
+        );
+
+        Program.UseUniforms();
+
+        Program.Pop3F(RenderLayerUniform.Camera);
 
         TilesPlace.Bind(0);
 

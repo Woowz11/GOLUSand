@@ -10,6 +10,7 @@ import woowz.lib.object.enums.KeyboardKey;
 import woowz.lib.object.enums.MouseKey;
 
 public class Controller {
+    public static final Camera Camera = new Camera();
 
     private static boolean MouseLeftKey   = false;
     private static boolean MouseRightKey  = false;
@@ -47,7 +48,7 @@ public class Controller {
                     }else if(Key == KeyboardKey.D2){
                         SelectMaterial(M_Iron.Self);
                     }else if(Key == KeyboardKey.D3){
-                        SelectMaterial(/*M_Water.Self*/M_Rock.Self);
+                        SelectMaterial(M_Water.Self);
                     }else if(Key == KeyboardKey.D4){
                         SelectMaterial(M_Rock.Self);
                     }
@@ -60,6 +61,10 @@ public class Controller {
 
                     if(Key == KeyboardKey.ShiftL){ ShiftKey = true; }
                     if(Key == KeyboardKey.AltL){ AltKey = true; }
+
+                    if(Key == KeyboardKey.Home){
+                        Camera.Reset();
+                    }
                 }
 
                 if(State == KeyState.Release){
@@ -70,6 +75,32 @@ public class Controller {
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при запуске рендера!", e);
         }
+    }
+
+    private static void CameraMovement(){
+        boolean D = Main.W.KeyboardKeyPressed(KeyboardKey.D) || Main.W.KeyboardKeyPressed(KeyboardKey.Right);
+        boolean A = Main.W.KeyboardKeyPressed(KeyboardKey.A) || Main.W.KeyboardKeyPressed(KeyboardKey.Left );
+        boolean W = Main.W.KeyboardKeyPressed(KeyboardKey.W) || Main.W.KeyboardKeyPressed(KeyboardKey.Up   );
+        boolean S = Main.W.KeyboardKeyPressed(KeyboardKey.S) || Main.W.KeyboardKeyPressed(KeyboardKey.Down );
+
+        int MoveX = ((D || A) && !(D && A)) ? (D ? 1 : -1): 0;
+        int MoveY = ((W || S) && !(W && S)) ? (W ? 1 : -1): 0;
+
+        float Speed = 1 * Camera.Zoom;
+
+        Camera.X += (float) MoveX * Speed;
+        Camera.Y += (float) MoveY * Speed;
+
+        boolean P = Main.W.KeyboardKeyPressed(KeyboardKey.Plus );
+        boolean M = Main.W.KeyboardKeyPressed(KeyboardKey.Minus);
+
+        float ZoomSpeed = 0.01f;
+
+        float MoveZoom = ((P || M) && !(P && M)) ? (P ? 1 - ZoomSpeed : 1 + ZoomSpeed) : 1;
+
+        Camera.Zoom *= MoveZoom;
+
+        Camera.Zoom = WL.Math.Clamp(Camera.Zoom, 0.1f, 10);
     }
 
     public static void SelectMaterial(Material M){
@@ -95,18 +126,20 @@ public class Controller {
     private static int OldMouseX = WL.Math.NaNInt;
     private static int OldMouseY = WL.Math.NaNInt;
     public static void Tick(){
+        CameraMovement();
+
         int X = Main.World.LocalToWorld(Main.MouseDCPosition.X(), true );
         int Y = Main.World.LocalToWorld(Main.MouseDCPosition.Y(), false);
 
         if(!(MouseLeftKey && MouseRightKey)){
             if(MouseLeftKey){
-                if(ShiftKey || Main.World.Get(X, Y).Hard == M_Empty.Self) {
+                if(ShiftKey || Main.World.Get(X, Y).PHard.Material == M_Empty.Self) {
                     Main.World.Set(X, Y, SelectedMaterial);
 
                     if(AltKey){
                         Tile T = Main.World.Get(X, Y);
-                        T.PhysicHard.VelocityX += (float) (Math.random() - 0.5f) * 25;
-                        T.PhysicHard.VelocityY += (float) (Math.random() - 0.5f) * 25;
+                        T.PHard.VelocityX += (float) (Math.random() - 0.5f) * 25;
+                        T.PHard.VelocityY += (float) (Math.random() - 0.5f) * 25;
                     }
                 }
             }else if(MouseRightKey) {

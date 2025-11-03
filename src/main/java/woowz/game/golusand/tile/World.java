@@ -1,5 +1,6 @@
 package woowz.game.golusand.tile;
 
+import woowz.game.golusand.Controller;
 import woowz.game.golusand.GOLUSException;
 import woowz.game.golusand.Render;
 import woowz.game.golusand.RenderLayer;
@@ -73,18 +74,6 @@ public class World {
     /** Установить клетку */
     public World Set(int X, int Y, MHard Hard, MFlow Flow){ return Set(X, Y, Hard).Set(X, Y, Flow); }
 
-    /** Меняет местами Hard */
-    public World SwapHard(Tile A, Tile B){
-        MHard   M = A.Hard;
-        TPhysic P = A.PhysicHard;
-        A.Hard = B.Hard;
-        A.PhysicHard = B.PhysicHard;
-        B.Hard = M;
-        B.PhysicHard = P;
-
-        return UpdateTileRender(A).UpdateTileRender(B);
-    }
-
     private final Map<Material, RenderLayer> Layers = new HashMap<>();
 
     public RenderLayer GetOrCreateLayer(Material Material){
@@ -103,7 +92,7 @@ public class World {
     public World UpdateTileRender(Tile T){
         for(RenderLayer Layer : Layers.values()){ Layer.RemoveTile(T.X, T.Y); }
 
-        return UpdateTileRender(T.Hard, T).UpdateTileRender(T.Flow, T);
+        return UpdateTileRender(T.PHard.Material, T).UpdateTileRender(T.PFlow.Material, T);
     }
 
     public World UpdateTileRender(Material Material, Tile T){
@@ -137,7 +126,16 @@ public class World {
     }
 
     /** Переводит локальную координату (-1.0 - 1.0) в мировую координату (0 - Width) */
-    public int LocalToWorld(double V, boolean ThatX){ return WL.Math.Clamp((int)((V+1)/2 * (ThatX ? Width : Height)), 0, (ThatX ? Width : Height) - 1); }
+    public int LocalToWorld(double V, boolean ThatX){
+        final int Size = ThatX ? Width : Height;
+        final float Camera = ThatX ? Controller.Camera.X : Controller.Camera.Y;
+        final float Zoom = Controller.Camera.Zoom;
+
+        float Half = (float) Size / 2;
+        float World = Camera + ((float) V * Half) * Zoom;
+
+        return WL.Math.Clamp((int)Math.round(World + (float) Size / 2 - 0.5f), 0, Size - 1);
+    }
 
     /** Возвращает гравитацию в указанной точке */
     public Vec2F Gravity(int X, int Y){
@@ -154,13 +152,13 @@ public class World {
             float LocalDT = DT * TimeScale;
             for (int Y = 0; Y < Height; Y++) {
                 for (int X = 0; X < Width; X++) {
-                    Get(X, Y).__UpdatePhysic(this, LocalDT);
+                    Get(X, Y).__UpdatePhysic(LocalDT);
                 }
             }
 
             for (int Y = 0; Y < Height; Y++) {
                 for (int X = 0; X < Width; X++) {
-                    Get(X, Y).__UpdateMovement(this, LocalDT);
+                    Get(X, Y).__UpdateMovement(LocalDT);
                 }
             }
         }
