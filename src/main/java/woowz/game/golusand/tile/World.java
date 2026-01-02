@@ -51,7 +51,8 @@ public class World {
     /** Установить клетку */
     public World Set(int X, int Y, MHard Material){
         try{
-            return UpdateTileRender(Get(X, Y).Set(Material));
+            Tile T = Get(X, Y).Set(Material);
+            return UpdateTileRender(T.PHard.Material, T.PFlow.Material, T.X, T.Y);
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при установке ячейки [" + Material + "]!\nТип: Hard\nКоординаты: " + X + ", " + Y, e);
         }
@@ -60,7 +61,8 @@ public class World {
     /** Установить клетку */
     public World Set(int X, int Y, MFlow Material){
         try{
-            return UpdateTileRender(Get(X, Y).Set(Material));
+            Tile T = Get(X, Y).Set(Material);
+            return UpdateTileRender(T.PHard.Material, T.PFlow.Material, T.X, T.Y);
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при установке ячейки [" + Material + "]!\nТип: Flow\nКоординаты: " + X + ", " + Y, e);
         }
@@ -89,23 +91,23 @@ public class World {
         }
     }
 
-    public World UpdateTileRender(Tile T){
-        for(RenderLayer Layer : Layers.values()){ Layer.RemoveTile(T.X, T.Y); }
+    public World UpdateTileRender(MHard Hard, MFlow Flow, int X, int Y){
+        for(RenderLayer Layer : Layers.values()){ Layer.RemoveTile(X, Y); }
 
-        return UpdateTileRender(T.PHard.Material, T).UpdateTileRender(T.PFlow.Material, T);
+        return AddTileToRender(Hard, X, Y).AddTileToRender(Flow, X, Y);
     }
 
-    public World UpdateTileRender(Material Material, Tile T){
+    public World AddTileToRender(Material Material, int X, int Y){
         try{
             if(Material.RenderProperties().RenderType == TMRenderType.None){ return this; }
 
             RenderLayer Layer = GetOrCreateLayer(Material);
 
-            Layer.AddTile(T.X, T.Y);
+            Layer.AddTile(X, Y);
 
             return this;
         } catch (Exception e) {
-            throw new GOLUSException("Произошла ошибка при обновлении рендера ячейки [" + T + "]!\nМатериал: " + Material, e);
+            throw new GOLUSException("Произошла ошибка при обновлении рендера ячейки [" + X + ", " + Y + "]!\nМатериал: " + Material, e);
         }
     }
 

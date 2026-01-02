@@ -13,6 +13,10 @@ public class Tile {
     public TPhysic<MHard> PHard;
     public TPhysic<MFlow> PFlow;
 
+    public TPhysic Physic(TPhysic Other){
+        return Other.Material instanceof MFlow ? PFlow : PHard;
+    }
+
     public final int X;
     public final int Y;
 
@@ -41,6 +45,9 @@ public class Tile {
         try{
             if(DT == 0){ return this; }
 
+            PHard.UpdatePhysic(W, DT, this);
+            PFlow.UpdatePhysic(W, DT, this);
+
             return this;
         } catch (Exception e) {
             throw new GOLUSException("Произошла ошибка при расчёте физики ячейки [" + this + "]!", e);
@@ -50,6 +57,9 @@ public class Tile {
     public Tile __UpdateMovement(float DT){
         try{
             if(DT == 0){ return this; }
+
+            PHard.UpdateMovement(W, DT, this);
+            PFlow.UpdateMovement(W, DT, this);
 
             return this;
         } catch (Exception e) {

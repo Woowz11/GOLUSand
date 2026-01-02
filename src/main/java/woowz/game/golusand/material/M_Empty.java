@@ -15,11 +15,7 @@ public class M_Empty extends MSoft {
         Render.RenderType = TMRenderType.None;
 
         Physic = new TMPhysic(this);
-        Physic.Density = 0;
-        Physic.Friction = 0;
-        Physic.Viscosity = 0;
-        Physic.MaxFallSpeed = 0;
-        Physic.GravityScale = 0;
+        Physic.Empty();
     }
 
     private final TMRender Render;
